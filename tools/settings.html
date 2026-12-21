@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../config.js"></script>
+<script src="embed.js?v=20261222a"></script>
+<script src="dedupe.js?v=20261114a"></script>
+<title>사이트 설정</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; padding: 40px 20px 90px; background: #f2f2f5; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #1d1d1f; }
+  main { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 32px; box-shadow: 0 10px 40px rgba(0,0,0,.08); }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  h2 { margin: 0 0 4px; font-size: 16px; }
+  h3 { margin: 22px 0 4px; font-size: 14px; }
+  p.hint, .hint { margin: 4px 0 12px; color: #6e6e73; font-size: 12.5px; line-height: 1.6; }
+  label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 600; }
+  input[type=text], input[type=password], input[type=url], input[type=number], select, textarea { width: 100%; padding: 9px 11px; border: 1px solid rgba(0,0,0,.12); border-radius: 8px; font: inherit; font-size: 13px; background: #fff; color: inherit; }
+  textarea { min-height: 90px; resize: vertical; line-height: 1.6; }
+  textarea.code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; min-height: 120px; }
+  button { padding: 8px 14px; border: 0; border-radius: 8px; background: #0a84ff; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  button.sub { background: #e9e9ee; color: #1d1d1f; }
+  button.del { background: #fdecec; color: #c62828; }
+  button.sm { padding: 4px 9px; font-size: 12px; }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+  .row > .no { flex: none; }
+  .check { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 13px; font-weight: 400; }
+  .check input { width: auto; margin: 0; }
+  .nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 20px; position: sticky; top: 0; background: #fff; padding: 8px 0; z-index: 2; }
+  .nav button { background: #f2f2f5; color: #1d1d1f; border-radius: 999px; padding: 6px 12px; font-weight: 500; }
+  .nav button.on { background: #1d1d1f; color: #fff; }
+  section.pane { display: none; }
+  section.pane.on { display: block; }
+  .card { border: 1px solid rgba(0,0,0,.1); border-radius: 10px; padding: 14px; margin-top: 10px; }
+  .card .acts { display: flex; gap: 4px; justify-content: flex-end; margin-bottom: 4px; }
+  .card .acts .grow { flex: 1; font-size: 12px; color: #6e6e73; align-self: center; }
+  .add { margin-top: 10px; }
+  .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  .preset { border: 2px solid transparent; border-radius: 10px; padding: 10px; text-align: left; color: #1d1d1f; background: #f7f7f9; font-weight: 500; }
+  .preset.on { border-color: #0a84ff; }
+  .preset .sw { display: flex; gap: 3px; margin-top: 6px; }
+  .preset .sw i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.1); }
+  .colors .row { margin-top: 8px; }
+  .colors input[type=color] { width: 44px; height: 30px; padding: 0; border: 1px solid rgba(0,0,0,.12); border-radius: 6px; flex: none; }
+  .menurow { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px; background: #f2f2f5; font-size: 12.5px; }
+  .chip button { padding: 2px 6px; background: transparent; color: #6e6e73; font-size: 12px; }
+  .thumbprev { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; background: #f2f2f5; flex: none; display: block; }
+  .tap { margin-top: 10px; padding: 12px; border-radius: 10px; background: #f4f9ff; }
+  .tap .cur { margin: 8px 0; font-size: 15px; font-weight: 600; min-height: 1.4em; }
+  .tap .next { font-size: 12.5px; color: #6e6e73; }
+  .tap audio { width: 100%; margin-top: 6px; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 20px; background: rgba(255,255,255,.96); border-top: 1px solid rgba(0,0,0,.08); display: flex; gap: 12px; align-items: center; justify-content: center; z-index: 5; }
+  .bar .status { flex: 0 1 520px; font-size: 12.5px; color: #6e6e73; white-space: pre-line; }
+  .bar .status.error { color: #d32f2f; }
+  .bar .status.done { color: #1a8a3e; font-weight: 600; }
+  .bar button { padding: 10px 22px; font-size: 14px; }
+  .empty { font-size: 13px; color: #6e6e73; }
+  #charEditorBox { display: none; margin-top: 10px; }
+  html.embed .bar { position: sticky; bottom: 0; }
+</style>
+<link rel="stylesheet" href="admin.css?v=20261222a">
+</head>
+<body>
+<main>
+  <h1>사이트 설정</h1>
+  <p class="hint">프로필, 공지, 링크, 노래 목록, 타임라인, 캐릭터, 메뉴, 테마를 코드 없이 바꿔요. 다 고친 다음 아래 <b>저장</b>을 한 번 누르면 한꺼번에 올라가요.</p>
+
+  <label for="token">GitHub 토큰</label>
+  <input type="password" id="token" placeholder="github_pat_...">
+  <button id="load-btn" type="button" class="sub" style="margin-top:10px">불러오기</button>
+
+  <div id="app" hidden>
+    <nav class="nav" id="nav"></nav>
+    <div id="panes"></div>
+  </div>
+</main>
+<div class="bar"><p class="status" id="status"></p><button id="save-btn" type="button" disabled>저장</button></div>
+
+<script src="editor.js?v=20261222a"></script>
+<script src="commit.js?v=20261114a"></script>
+<script>
+const $ = id => document.getElementById(id);
+const G = SITE_CONFIG.github, BRANCH = G.branch || "main";
+const API = `https://api.github.com/repos/${G.owner}/${G.repo}/contents`;
+const tokenInput = $("token"), statusEl = $("status"), saveBtn = $("save-btn");
+try { tokenInput.value = localStorage.getItem("gh_token") || ""; } catch (e) {}
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+function setStatus(t, k) { statusEl.textContent = t; statusEl.className = "status" + (k ? " " + k : ""); }
+function token() { return tokenInput.value.trim(); }
+function headers() { return { Authorization: `Bearer ${token()}`, Accept: "application/vnd.github+json" }; }
+function utf8ToBase64(str) { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); }
+function base64ToUtf8(b64) { const bin = atob(b64.replace(/\n/g, "")); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); }
+function fileB64(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.onerror = rej; r.readAsDataURL(f); }); }
+async function getText(path) {
+  const r = await fetch(`${API}/${encodeURI(path)}?ref=${BRANCH}`, { cache: "no-store", headers: headers() });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`${path}을(를) 못 불러왔어요 (${r.status}) — 토큰을 확인해주세요.`);
+  return base64ToUtf8((await r.json()).content);
+}
+async function compressImage(file, maxDim = 1600, quality = 0.86) {
+  if (file.type === "image/gif" || /\.gif$/i.test(file.name)) return { blob: file, ext: "gif" };
+  const png = window.cleanTransparent ? await cleanTransparent(file) : null; // 투명 사진은 PNG로 다시 그려요 (메타데이터는 지워져요)
+  if (png) return { blob: png, ext: "png" };
+  const bm = await createImageBitmap(file);
+  let { width: w, height: h } = bm;
+  if (Math.max(w, h) > maxDim) { const k = maxDim / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  c.getContext("2d").drawImage(bm, 0, 0, w, h); bm.close && bm.close();
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", quality));
+  return { blob: blob || file, ext: "jpg" };
+}
+
+// ── 상태 ──
+let cfg = null, timeline = null, chars = null;
+let dirtyTimeline = false, dirtyChars = false;
+const uploads = new Map();   // 저장할 때 올릴 새 파일: key → { file, kind: 'img'|'audio', apply(path) }
+const removedChars = [];     // 지운 캐릭터 id (본문 파일도 지워요)
+let charOpen = null, charEditor = null;
+
+const KEYS = ["profile", "characters", "diary", "cat1", "cat2", "gallery", "timeline", "banner", "guest", "widget"];
+const KEY_NAMES = { profile: "프로필", characters: "캐릭터", diary: "글 (Log)", cat1: "카테고리 1", cat2: "카테고리 2", gallery: "갤러리", timeline: "타임라인", banner: "배너", guest: "방명록", widget: "위젯", search: "검색" };
+const PRESETS = {
+  basic: ["기본 (흰색)", "#ffffff", "#111111", "#111111"], cream: ["크림", "#faf6ef", "#3b3128", "#b07d48"], pink: ["핑크", "#fff5f7", "#4a2c35", "#e46f8e"],
+  mint: ["민트", "#f3faf7", "#20352d", "#3a9b7a"], sky: ["하늘", "#f4f8fc", "#1f2d3a", "#4a86c5"], mono: ["모노", "#ececec", "#1a1a1a", "#1a1a1a"]
+};
+const COLOR_KEYS = [["accent", "강조색"], ["bg", "배경"], ["fg", "글자"], ["panel", "창 배경"], ["line", "선"], ["muted", "흐린 글자"]];
+
+// ── config.js 다시 쓰기 (설명 주석을 같이 넣어요) ──
+const NOTES = {
+  title: "브라우저 탭 제목 · 왼쪽 위 이름",
+  view: "화면 방식: 'page' = 티스토리처럼 첫 화면 자리에 / 'popup' = 가운데 창", pageHome: "'page' 방식의 첫 화면: 'home' = 프로필 카드 + 새 글, 또는 메뉴 이름",
+  host: "사이트를 올린 곳: 'vercel' (방명록까지 전부) / 'github' (GitHub Pages, 방명록 메뉴는 빠져요)",
+  github: "관리 도구가 글을 올릴 GitHub 저장소",
+  theme: "테마: preset = basic/cream/pink/mint/sky/mono, mode = light/dark/auto, toggle = 방문자 밝기 버튼, colors = 직접 고른 색",
+  labels: "메뉴 이름", menu: "사이드바 CATEGORY 칸 메뉴 순서. sub가 있으면 누를 때 펼쳐져요. icon = 이름 앞 작은 칸의 글자·이모지·그림 경로",
+  sidebar: "사이드바 칸 이름과 맨 아래 링크 칸 (extra: [이름, 주소, 아이콘])", topbar: "위쪽 바 오른쪽 버튼: button = 강조색 버튼 (key = 메뉴, url = 주소), more = ⋯ 메뉴",
+  profile: "프로필: 사이드바 위쪽과 소개 창 (HTML 써도 돼요)", links: "사이드바 LINKS 칸과 소개 창의 링크 [이름, 주소, 아이콘]",
+  galleryGroups: "갤러리 탭 [값, 이름]. 탭이 하나면 탭 줄이 안 보여요.", gallery: "갤러리 보기 방식: style = 'grid'(사진형) / 'list'(목록형), ratio = 썸네일 비율, columns = 한 줄 칸 수",
+  perPage: "한 페이지에 보여줄 글 개수", guestbook: "방명록 위쪽 안내 문구",
+  widgets: "위젯 칸: 하나가 탭 하나예요. home: true면 첫 화면에도 떠요.", music: "배경음악: lyrics는 [초, 가사] 목록", footer: "글 맨 아래에 붙는 짧은 문구", copyright: "오른쪽 내용 맨 아래 작은 글자 (비우면 © 올해 사이트 이름)"
+};
+const ORDER = ["title", "view", "pageHome", "host", "github", "theme", "labels", "menu", "sidebar", "topbar", "profile", "links", "galleryGroups", "gallery", "perPage", "guestbook", "widgets", "music", "footer", "copyright"];
+function genConfig(c) {
+  const keys = ORDER.filter(k => k in c).concat(Object.keys(c).filter(k => !ORDER.includes(k)));
+  const parts = keys.map(k => (NOTES[k] ? `  // ${NOTES[k]}\n` : "") + `  ${k}: ` + JSON.stringify(c[k], null, 2).replace(/\n/g, "\n  "));
+  return "/* ─────────────────────────────────────────────\n" +
+    "   사이트 설정 — 관리 화면(/admin)의 \"설정\" 탭에서 바꾸면 이 파일이 저절로 다시 써져요.\n" +
+    "   직접 고쳐도 돼요. (관리 도구 tools/*.html 도 이 파일을 같이 읽어요)\n" +
+    "   ───────────────────────────────────────────── */\n" +
+    "window.SITE_CONFIG = {\n" + parts.join(",\n\n") + "\n};\n";
+}
+
+// ── 시간 표시: 65.3 → "1:05.3", "1:05.3"/"65.3" → 65.3 ──
+function fmtT(t) { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t - m * 60; return m + ":" + (s < 10 ? "0" : "") + (Math.round(s * 10) / 10).toFixed(1).replace(/\.0$/, ""); }
+function parseT(s) { const m = String(s).trim().match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); return m ? (+(m[1] || 0)) * 60 + +m[2] : null; }
+function lyricsToText(ly) { return (ly || []).map(l => fmtT(l[0]) + "  " + l[1]).join("\n"); }
+function textToLyrics(txt) {
+  return String(txt || "").split("\n").map(line => {
+    const m = line.match(/^\s*\[?((?:\d+:)?\d+(?:\.\d+)?)\]?\s+(.*)$/);
+    return m && parseT(m[1]) != null ? [parseT(m[1]), m[2].trim()] : null;
+  }).filter(Boolean).sort((a, b) => a[0] - b[0]);
+}
+
+// ── 화면 그리기 ──
+const PANES = [
+  ["basic", "기본"], ["profile", "프로필·링크"], ["music", "배경음악"], ["timeline", "타임라인"], ["chars", "캐릭터"],
+  ["menu", "메뉴·위쪽 바"], ["theme", "테마"], ["gallery", "갤러리"], ["widgets", "위젯"]
+];
+let pane = "basic";
+function drawNav() {
+  $("nav").innerHTML = PANES.map(p => `<button type="button" data-p="${p[0]}"${p[0] === pane ? ' class="on"' : ""}>${p[1]}</button>`).join("");
+  $("nav").querySelectorAll("[data-p]").forEach(b => b.onclick = () => { pane = b.dataset.p; drawNav(); showPane(); });
+}
+function showPane() { document.querySelectorAll("section.pane").forEach(s => s.classList.toggle("on", s.dataset.p === pane)); }
+function paneEl(id) { let s = document.querySelector(`section.pane[data-p="${id}"]`); if (!s) { s = document.createElement("section"); s.className = "pane"; s.dataset.p = id; $("panes").appendChild(s); } return s; }
+function bind(root, obj, key, opt = {}) {
+  // [data-k] 입력칸과 obj[key]를 이어요
+  const el = root.querySelector(`[data-k="${key}"]`); if (!el) return;
+  const get = () => el.type === "checkbox" ? el.checked : el.type === "number" ? (+el.value || 0) : el.value;
+  el.addEventListener(el.tagName === "SELECT" || el.type === "checkbox" ? "change" : "input", () => { obj[key] = opt.out ? opt.out(get()) : get(); if (opt.after) opt.after(); });
+}
+function moveBtns(i, n, extra = "") {
+  return `<button type="button" class="sub sm" data-up="${i}"${i === 0 ? " disabled" : ""}>▲</button><button type="button" class="sub sm" data-down="${i}"${i === n - 1 ? " disabled" : ""}>▼</button>${extra}<button type="button" class="del sm" data-del="${i}">삭제</button>`;
+}
+function wireList(root, arr, redraw, onChange) {
+  root.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { const i = +b.dataset.up; [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; onChange && onChange(); redraw(); });
+  root.querySelectorAll("[data-down]").forEach(b => b.onclick = () => { const i = +b.dataset.down; [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; onChange && onChange(); redraw(); });
+}
+
+// 기본
+function drawBasic() {
+  const s = paneEl("basic"), c = cfg;
+  const homeOpts = KEYS.map(k => `<option value="${k}"${c.pageHome === k ? " selected" : ""}>${esc((c.labels || {})[k] || k)} (${KEY_NAMES[k]})</option>`).join("");
+  s.innerHTML = `
+    <h2>기본</h2>
+    <label>사이트 이름</label><input type="text" data-k="title" value="${esc(c.title)}">
+    <label>화면 방식</label>
+    <select data-k="view"><option value="page"${c.view !== "popup" ? " selected" : ""}>티스토리형 — 첫 화면 자리에 바로 나와요</option><option value="popup"${c.view === "popup" ? " selected" : ""}>팝업형 — 메뉴를 누르면 가운데 창이 떠요</option></select>
+    <label>티스토리형일 때 첫 화면</label><select data-k="pageHome"><option value="home"${!c.pageHome || c.pageHome === "home" ? " selected" : ""}>프로필 카드 + 새 글 (기본)</option>${homeOpts}</select>
+    <label>사이트를 올린 곳</label>
+    <select data-k="host"><option value="vercel"${c.host !== "github" ? " selected" : ""}>Vercel (방명록까지 전부 써요)</option><option value="github"${c.host === "github" ? " selected" : ""}>GitHub Pages (방명록 메뉴는 빠져요)</option></select>
+    <p class="hint">올린 곳을 바꾸면 그쪽에서도 배포해야 해요. 순서는 README의 "시작하기"에 있어요.</p>
+    <label>한 페이지에 보여줄 글 개수</label><input type="number" min="3" max="100" data-k="perPage" value="${esc(c.perPage || 12)}">
+    <label>글 맨 아래 문구 (선택)</label><input type="text" data-k="footer" value="${esc(c.footer)}">
+    <label>오른쪽 맨 아래 작은 글자 (비우면 "© 올해 사이트 이름")</label><input type="text" data-k="copyright" value="${esc(c.copyright)}">
+    <label>방명록 위쪽 안내 문구</label><input type="text" id="gbHint" value="${esc((c.guestbook || {}).hint)}">
+    <details style="margin-top:18px"><summary style="font-size:13px;cursor:pointer">GitHub 저장소 (잘 모르면 그대로 두세요)</summary>
+      <p class="hint">여기를 잘못 바꾸면 관리 도구가 저장소를 못 찾아요.</p>
+      <div class="row"><div><label>아이디</label><input type="text" id="ghOwner" value="${esc(c.github.owner)}"></div><div><label>저장소 이름</label><input type="text" id="ghRepo" value="${esc(c.github.repo)}"></div><div><label>브랜치</label><input type="text" id="ghBranch" value="${esc(c.github.branch || "main")}"></div></div>
+    </details>`;
+  ["title", "view", "pageHome", "host", "perPage", "footer", "copyright"].forEach(k => bind(s, c, k));
+  $("gbHint").oninput = e => { c.guestbook = Object.assign({}, c.guestbook, { hint: e.target.value }); };
+  ["Owner", "Repo", "Branch"].forEach(k => $("gh" + k).oninput = e => { c.github[k.toLowerCase()] = e.target.value.trim(); });
+}
+
+// 프로필 · 공지 · 링크
+function drawProfile() {
+  const s = paneEl("profile"), P = cfg.profile = cfg.profile || {};
+  cfg.links = cfg.links || [];
+  const img = uploads.get("profile") ? URL.createObjectURL(uploads.get("profile").file) : (P.image ? "../" + P.image : "");
+  s.innerHTML = `
+    <h2>프로필 · 공지 · 링크</h2>
+    <div class="row"><div><label>이름</label><input type="text" data-k="name" value="${esc(P.name)}"></div><div><label>아이디 (이름 아래 작은 글자, 선택)</label><input type="text" data-k="handle" value="${esc(P.handle)}" placeholder="@my-id"></div></div>
+    <label>소개 (한 줄에 하나씩)</label><textarea id="pLines">${esc((P.lines || []).join("\n"))}</textarea>
+    <label>공지 (한 줄에 하나씩, 비우면 공지 칸이 안 나와요)</label><textarea id="pNotice">${esc((P.notice || []).join("\n"))}</textarea>
+    <p class="hint">소개와 공지에는 &lt;b&gt;굵게&lt;/b&gt; 같은 HTML도 쓸 수 있어요.</p>
+    <label>프로필 사진</label>
+    <div class="row"><img class="thumbprev no" id="pImg" ${img ? `src="${esc(img)}"` : "hidden"} alt=""><input type="file" accept="image/*" id="pFile"><button type="button" class="del sm no" id="pNoImg"${P.image || uploads.get("profile") ? "" : " hidden"}>사진 빼기</button></div>
+    <h3>사이드바 링크 칸</h3><p class="hint">아이콘 칸에는 글자·이모지(예: 𝕏 ✎ ♪)나 img/아이콘.png 같은 그림 경로를 넣어요. 비우면 아이콘 없이 나와요.</p>
+    <label>칸 이름</label><input type="text" id="sbLinksTitle" value="${esc(SBc().linksTitle || "LINKS")}">
+    <div id="links"></div>
+    <button type="button" class="sub add" id="addLink">+ 링크 추가</button>
+    <h3>사이드바 맨 아래 칸 (↗ 표시)</h3><p class="hint">문의처, 후원, 다른 블로그처럼 밖으로 나가는 링크를 따로 모아요. 비우면 칸이 안 나와요.</p>
+    <label>칸 이름</label><input type="text" id="sbExtraTitle" value="${esc(SBc().extraTitle || "SUPPORT")}">
+    <div id="extraLinks"></div>
+    <button type="button" class="sub add" id="addExtra">+ 링크 추가</button>`;
+  bind(s, P, "name"); bind(s, P, "handle");
+  const lines = t => t.split("\n").map(x => x.trim()).filter(Boolean);
+  $("pLines").oninput = e => P.lines = lines(e.target.value);
+  $("pNotice").oninput = e => P.notice = lines(e.target.value);
+  $("pFile").onchange = e => { const f = e.target.files[0]; if (!f) return; uploads.set("profile", { file: f, kind: "img", name: "profile", apply: p => P.image = p }); drawProfile(); };
+  $("pNoImg").onclick = () => { uploads.delete("profile"); P.image = ""; drawProfile(); };
+  $("sbLinksTitle").oninput = e => SBc().linksTitle = e.target.value;
+  $("sbExtraTitle").oninput = e => SBc().extraTitle = e.target.value;
+  SBc().extra = SBc().extra || [];
+  drawLinkList("links", cfg.links); drawLinkList("extraLinks", SBc().extra);
+  $("addLink").onclick = () => { cfg.links.push(["", "https://", ""]); drawLinkList("links", cfg.links); };
+  $("addExtra").onclick = () => { SBc().extra.push(["", "https://", ""]); drawLinkList("extraLinks", SBc().extra); };
+}
+function SBc() { return cfg.sidebar = cfg.sidebar || {}; }
+function drawLinkList(id, L) {
+  const box = $(id), again = () => drawLinkList(id, L);
+  box.innerHTML = L.length ? L.map((l, i) => `<div class="card"><div class="acts"><span class="grow">링크 ${i + 1}</span>${moveBtns(i, L.length)}</div>
+    <div class="row"><input type="text" class="no" style="width:64px;text-align:center" data-li="${i}" data-j="2" value="${esc(l[2] || "")}" placeholder="아이콘"><input type="text" data-li="${i}" data-j="0" value="${esc(l[0])}" placeholder="이름 (예: X)"><input type="url" data-li="${i}" data-j="1" value="${esc(l[1])}" placeholder="https://"></div></div>`).join("") : '<p class="empty">링크가 없어요.</p>';
+  box.querySelectorAll("[data-li]").forEach(el => el.oninput = () => { const l = L[+el.dataset.li]; l[+el.dataset.j] = el.value.trim(); if (!l[2]) l.length = 2; });
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { L.splice(+b.dataset.del, 1); again(); });
+  wireList(box, L, again);
+}
+
+// 배경음악
+let tapState = null;
+function drawMusic() {
+  const s = paneEl("music"), M = cfg.music = cfg.music || [];
+  s.innerHTML = `
+    <h2>배경음악</h2>
+    <p class="hint">곡을 넣으면 사이트 아래쪽에 플레이어가 생겨요. 곡이 하나도 없으면 플레이어가 안 보여요.<br>
+    가사는 한 줄에 하나씩 <b>시간 + 가사</b>로 적어요. 예: <code>0:12.5  첫 소절</code> — 시간을 모르면 가사만 적고 <b>듣고 시간 맞추기</b>를 눌러요.</p>
+    <div id="tracks"></div>
+    <button type="button" class="sub add" id="addTrack">+ 곡 추가</button>`;
+  const box = $("tracks");
+  box.innerHTML = M.length ? M.map((t, i) => {
+    const up = uploads.get("track:" + i);
+    return `<div class="card"><div class="acts"><span class="grow">${i + 1}번 곡</span>${moveBtns(i, M.length)}</div>
+      <div class="row"><div><label>곡 제목</label><input type="text" data-t="${i}" data-f="title" value="${esc(t.title)}"></div><div><label>아티스트</label><input type="text" data-t="${i}" data-f="artist" value="${esc(t.artist)}"></div></div>
+      <label>음악 파일 ${up ? `<span style="font-weight:400;color:#0a84ff">— 저장하면 "${esc(up.file.name)}"이(가) 올라가요</span>` : t.src ? `<span style="font-weight:400;color:#6e6e73">— 지금: ${esc(t.src)}</span>` : ""}</label>
+      <input type="file" accept="audio/*" data-af="${i}">
+      <label>가사</label><textarea data-ly="${i}" placeholder="0:00  첫 줄&#10;0:05.2  둘째 줄">${esc(t._lyText != null ? t._lyText : lyricsToText(t.lyrics))}</textarea>
+      <button type="button" class="sub sm" data-tap="${i}" style="margin-top:8px">듣고 시간 맞추기</button>
+      <div class="tap" data-tapbox="${i}" hidden></div></div>`;
+  }).join("") : '<p class="empty">아직 곡이 없어요.</p>';
+  box.querySelectorAll("[data-t]").forEach(el => el.oninput = () => { M[+el.dataset.t][el.dataset.f] = el.value; });
+  box.querySelectorAll("[data-af]").forEach(el => el.onchange = () => {
+    const i = +el.dataset.af, f = el.files[0]; if (!f) return;
+    if (f.size > 40 * 1024 * 1024) { setStatus("음악 파일이 40MB보다 커요. 더 작은 파일(mp3)로 바꿔주세요.", "error"); el.value = ""; return; }
+    const tr = M[i]; uploads.set("track:" + i, { file: f, kind: "audio", name: "song", apply: p => tr.src = p, track: tr });
+    if (!tr.title) tr.title = f.name.replace(/\.[^.]+$/, "");
+    drawMusic();
+  });
+  box.querySelectorAll("[data-ly]").forEach(el => el.oninput = () => { const t = M[+el.dataset.ly]; t._lyText = el.value; t.lyrics = textToLyrics(el.value); });
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { const i = +b.dataset.del; if (!confirm(`"${M[i].title || (i + 1) + "번 곡"}"을(를) 뺄까요?`)) return; remapTrackUploads(arr => arr.splice(i, 1)); drawMusic(); });
+  box.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { const i = +b.dataset.up; remapTrackUploads(arr => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; }); drawMusic(); });
+  box.querySelectorAll("[data-down]").forEach(b => b.onclick = () => { const i = +b.dataset.down; remapTrackUploads(arr => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; }); drawMusic(); });
+  box.querySelectorAll("[data-tap]").forEach(b => b.onclick = () => openTap(+b.dataset.tap));
+  $("addTrack").onclick = () => { M.push({ title: "", artist: "", src: "", lyrics: [] }); drawMusic(); };
+}
+// 곡 순서가 바뀌어도 "저장할 때 올릴 파일"이 같은 곡을 따라가게 해요
+function remapTrackUploads(fn) {
+  const M = cfg.music;
+  fn(M);
+  const old = [...uploads.entries()].filter(([k]) => k.startsWith("track:"));
+  old.forEach(([k]) => uploads.delete(k));
+  old.forEach(([, u]) => { const i = M.indexOf(u.track); if (i >= 0) uploads.set("track:" + i, u); });
+}
+function openTap(i) {
+  const t = cfg.music[i], box = document.querySelector(`[data-tapbox="${i}"]`), up = uploads.get("track:" + i);
+  const src = up ? URL.createObjectURL(up.file) : t.src ? (/^https?:/.test(t.src) ? t.src : "../" + t.src) : "";
+  if (!src) { setStatus("먼저 음악 파일을 골라주세요.", "error"); return; }
+  const text = t._lyText != null ? t._lyText : lyricsToText(t.lyrics);
+  const words = text.split("\n").map(l => l.replace(/^\s*\[?(?:\d+:)?\d+(?:\.\d+)?\]?\s+/, "").trim()).filter(Boolean);
+  if (!words.length) { setStatus("가사 칸에 가사를 먼저 적어주세요 (한 줄에 하나씩, 시간은 없어도 돼요).", "error"); return; }
+  tapState = { i, words, times: [], k: 0 };
+  box.hidden = false;
+  box.innerHTML = `<div class="next">재생을 누르고, 각 줄이 시작될 때 <b>이 줄 시작</b>을 눌러요. 다 찍으면 가사 칸에 시간이 들어가요.</div>
+    <audio controls src="${esc(src)}"></audio><div class="cur"></div><div class="next" data-nx></div>
+    <div class="row" style="margin-top:8px"><button type="button" data-stamp>이 줄 시작</button><button type="button" class="sub no" data-undo>한 줄 되돌리기</button><button type="button" class="sub no" data-stop>그만하기</button></div>`;
+  const au = box.querySelector("audio");
+  function label() {
+    const k = tapState.k;
+    box.querySelector(".cur").textContent = k < words.length ? (k + 1) + ". " + words[k] : "다 찍었어요!";
+    box.querySelector("[data-nx]").textContent = k + 1 < words.length ? "다음: " + words[k + 1] : "";
+  }
+  function show() {
+    label();
+    const ly = words.map((w, j) => j < tapState.times.length ? [tapState.times[j], w] : null).filter(Boolean);
+    const rest = words.slice(tapState.times.length).join("\n");
+    const ta = document.querySelector(`[data-ly="${i}"]`);
+    ta.value = lyricsToText(ly) + (ly.length && rest ? "\n" : "") + rest;
+    t._lyText = ta.value; t.lyrics = textToLyrics(ta.value);
+  }
+  box.querySelector("[data-stamp]").onclick = () => { if (tapState.k >= words.length) return; tapState.times[tapState.k] = Math.round(au.currentTime * 10) / 10; tapState.k++; show(); };
+  box.querySelector("[data-undo]").onclick = () => { if (!tapState.k) return; tapState.k--; tapState.times.length = tapState.k; show(); };
+  box.querySelector("[data-stop]").onclick = () => { au.pause(); box.hidden = true; box.innerHTML = ""; };
+  label(); // 가사 칸은 첫 줄을 찍을 때부터 바뀌어요
+}
+
+// 타임라인
+function drawTimeline() {
+  const s = paneEl("timeline"), T = timeline;
+  s.innerHTML = `<h2>타임라인</h2><p class="hint">위에서부터 순서대로 보여요.</p><div id="tl"></div>
+    <div class="row add"><button type="button" class="sub no" id="addTop">+ 맨 위에 추가</button><button type="button" class="sub no" id="addBottom">+ 맨 아래에 추가</button></div>`;
+  const box = $("tl");
+  box.innerHTML = T.length ? T.map((x, i) => `<div class="card"><div class="acts"><span class="grow">${i + 1}</span>${moveBtns(i, T.length)}</div>
+    <div class="row"><div><label>날짜</label><input type="text" data-x="${i}" data-f="date" value="${esc(x.date)}" placeholder="예: 2026년 1월 1일"></div><div><label>제목</label><input type="text" data-x="${i}" data-f="title" value="${esc(x.title)}"></div></div>
+    <label>내용 (선택)</label><textarea data-x="${i}" data-f="text" style="min-height:60px">${esc(x.text)}</textarea></div>`).join("") : '<p class="empty">아직 기록이 없어요.</p>';
+  const ch = () => dirtyTimeline = true;
+  box.querySelectorAll("[data-x]").forEach(el => el.oninput = () => { T[+el.dataset.x][el.dataset.f] = el.value; ch(); });
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { T.splice(+b.dataset.del, 1); ch(); drawTimeline(); });
+  wireList(box, T, drawTimeline, ch);
+  $("addTop").onclick = () => { T.unshift({ date: "", title: "", text: "" }); ch(); drawTimeline(); };
+  $("addBottom").onclick = () => { T.push({ date: "", title: "", text: "" }); ch(); drawTimeline(); };
+}
+
+// 캐릭터
+function charId(name) {
+  let base = String(name || "").trim().replace(/[\/\\?#%"<>|:*]+/g, "").replace(/\s+/g, "-") || "character";
+  let id = base, n = 2;
+  while (chars.some(c => c.id === id) || removedChars.includes(id)) id = base + "-" + n++;
+  return id;
+}
+function drawChars() {
+  const s = paneEl("chars"), CH = chars;
+  if (!$("chl")) {
+    s.innerHTML = `<h2>캐릭터</h2><p class="hint">카드에 보이는 이름·한 줄 소개·썸네일과 눌렀을 때 나오는 소개 글을 바꿔요.</p><div id="chl"></div>
+      <button type="button" class="sub add" id="addChar">+ 캐릭터 추가</button>
+      <div id="charEditorBox"><h3 id="charEdTitle"></h3><div id="charEdHost"></div><div class="row" style="margin-top:8px"><button type="button" class="sub no" id="charClose">편집 닫기 (내용은 저장할 때 올라가요)</button></div></div>`;
+    $("addChar").onclick = () => {
+      const name = prompt("새 캐릭터 이름 (주소에도 쓰여요. 나중에 이름은 바꿔도 주소는 그대로예요)"); if (!name) return;
+      const c = { id: charId(name), name: name.trim(), thumb: "", blurb: "", _new: true,
+        _body: `<p>${esc(name.trim())}의 소개를 여기에 적어요.</p>\n` };
+      CH.push(c); dirtyChars = true; drawChars(); openCharEditor(c);
+    };
+    $("charClose").onclick = () => closeCharEditor();
+  }
+  const box = $("chl");
+  box.innerHTML = CH.length ? CH.map((c, i) => {
+    const up = uploads.get("char:" + c.id);
+    const im = up ? URL.createObjectURL(up.file) : c.thumb ? "../" + c.thumb : "";
+    return `<div class="card"><div class="acts"><span class="grow">${esc(c.id)}${c._new ? " (새 캐릭터)" : ""}</span>${moveBtns(i, CH.length)}</div>
+      <div class="row"><img class="thumbprev no" ${im ? `src="${esc(im)}"` : ""} alt=""><div><label style="margin-top:0">썸네일 사진</label><input type="file" accept="image/*" data-cf="${i}"></div></div>
+      <label>이름</label><input type="text" data-c="${i}" data-f="name" value="${esc(c.name)}">
+      <label>한 줄 소개</label><input type="text" data-c="${i}" data-f="blurb" value="${esc(c.blurb)}">
+      <label>태그 (선택, 쉼표로 나눠요 — 검색에 쓰여요)</label><input type="text" data-ct="${i}" value="${esc((c.tags || []).join(", "))}">
+      <button type="button" class="sub sm" data-cb="${i}" style="margin-top:10px">소개 글 편집</button></div>`;
+  }).join("") : '<p class="empty">아직 캐릭터가 없어요.</p>';
+  const ch = () => dirtyChars = true;
+  box.querySelectorAll("[data-c]").forEach(el => el.oninput = () => { CH[+el.dataset.c][el.dataset.f] = el.value; ch(); });
+  box.querySelectorAll("[data-ct]").forEach(el => el.oninput = () => { const t = [...new Set(el.value.split(/[,#]/).map(x => x.trim()).filter(Boolean))]; const c = CH[+el.dataset.ct]; if (t.length) c.tags = t; else delete c.tags; ch(); });
+  box.querySelectorAll("[data-cf]").forEach(el => el.onchange = () => { const c = CH[+el.dataset.cf], f = el.files[0]; if (!f) return; uploads.set("char:" + c.id, { file: f, kind: "img", name: "char", apply: p => c.thumb = p }); ch(); drawChars(); });
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const c = CH[+b.dataset.del];
+    if (!confirm(`"${c.name || c.id}"을(를) 지울까요? 저장하면 소개 글도 같이 지워져요.`)) return;
+    if (charOpen === c) { charOpen = null; charEditor = null; $("charEditorBox").style.display = "none"; $("charEdHost").innerHTML = ""; }
+    CH.splice(+b.dataset.del, 1); uploads.delete("char:" + c.id); if (!c._new) removedChars.push(c.id); ch(); drawChars();
+  });
+  wireList(box, CH, drawChars, ch);
+  box.querySelectorAll("[data-cb]").forEach(b => b.onclick = () => openCharEditor(CH[+b.dataset.cb]));
+}
+function showCharEditor() {
+  $("charEditorBox").style.display = "block";
+  $("charEdTitle").textContent = `"${charOpen.name || charOpen.id}" 소개 글`;
+  $("charEdHost").innerHTML = '<textarea id="charBody"></textarea>';
+  charEditor = RichEditor($("charBody"));
+  charEditor.setHTML(charOpen._body || "");
+  charOpen._loaded = charEditor.getHTML(); // 손대지 않았으면 다시 올리지 않게 비교용
+}
+async function openCharEditor(c) {
+  if (charOpen === c) return;
+  if (charOpen && !closeCharEditor()) return;
+  if (c._body == null) {
+    setStatus("소개 글 불러오는 중…");
+    try { c._body = (await getText(`posts/characters/${c.id}.html`)) || ""; setStatus(""); }
+    catch (e) { setStatus(e.message, "error"); return; }
+  }
+  charOpen = c; showCharEditor();
+  $("charEditorBox").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function closeCharEditor() {
+  if (charOpen && charEditor) {
+    const html = charEditor.getHTML();
+    if (/data-pending/.test(html) && !confirm("소개 글에 넣은 새 사진은 편집을 연 채로 저장해야 올라가요. 지금 닫으면 그 사진은 빠져요. 닫을까요?")) return false;
+    if (html !== charOpen._loaded) { charOpen._body = html.replace(/<img[^>]*data-pending[^>]*>/g, ""); charOpen._bodyDirty = true; dirtyChars = true; }
+  }
+  charOpen = null; charEditor = null;
+  const b = $("charEditorBox"); if (b) b.style.display = "none";
+  const h = $("charEdHost"); if (h) h.innerHTML = "";
+  return true;
+}
+
+// 메뉴
+function TBc() { const t = cfg.topbar = cfg.topbar || {}; t.button = t.button || {}; t.more = t.more || []; return t; }
+function drawMenu() {
+  const s = paneEl("menu"), Lb = cfg.labels = cfg.labels || {}, M = cfg.menu = cfg.menu || [];
+  const used = new Set(); M.forEach(m => m.sub ? m.sub.forEach(k => used.add(k)) : used.add(m.key));
+  const unused = KEYS.filter(k => !used.has(k));
+  const opt = (sel) => KEYS.map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(Lb[k] || k)} (${KEY_NAMES[k]})</option>`).join("");
+  s.innerHTML = `<h2>메뉴</h2>
+    <h3>메뉴 이름</h3><p class="hint">사이트에 보이는 이름이에요. 괄호 안은 원래 어떤 칸인지예요.</p>
+    ${KEYS.concat("search").map(k => `<div class="row" style="margin-top:6px"><span class="no" style="width:110px;font-size:12.5px;color:#6e6e73">${KEY_NAMES[k]}</span><input type="text" data-lb="${k}" value="${esc(Lb[k] || "")}" placeholder="${k}"></div>`).join("")}
+    <h3>사이드바 CATEGORY 칸</h3><p class="hint">묶음을 누르면 안에 든 메뉴가 펼쳐져요. 메뉴에서 빼도 글은 지워지지 않아요. 아이콘 칸은 비워도 돼요.${unused.length ? `<br>지금 메뉴에 없는 것: ${unused.map(k => esc(Lb[k] || k)).join(", ")}` : ""}</p>
+    <label>칸 이름</label><input type="text" id="sbMenuTitle" value="${esc(SBc().menuTitle || "CATEGORY")}">
+    <div id="mn"></div>
+    <div class="row add"><button type="button" class="sub no" id="addOne">+ 메뉴 하나 추가</button><button type="button" class="sub no" id="addGroup">+ 묶음 추가</button></div>
+    <h3>위쪽 바 버튼</h3>
+    <div class="row"><div><label>강조색 버튼 글자 (비우면 버튼이 안 나와요)</label><input type="text" id="ctaLabel" value="${esc(TBc().button.label)}"></div>
+      <div><label>누르면</label><select id="ctaKey"><option value="">주소로 가기 →</option>${KEYS.map(k => `<option value="${k}"${TBc().button.key === k && !TBc().button.url ? " selected" : ""}>${esc(Lb[k] || k)} 열기</option>`).join("")}</select></div></div>
+    <input type="url" id="ctaUrl" placeholder="https://" value="${esc(TBc().button.url || "")}" style="margin-top:8px"${TBc().button.url || !TBc().button.key ? "" : " hidden"}>
+    <label>⋯ 버튼을 누르면 나오는 메뉴</label>
+    <div class="chips">${TBc().more.map((k, j) => `<span class="chip">${esc(Lb[k] || k)}<button type="button" data-mx="${j}" title="빼기">✕</button></span>`).join("") || '<span class="hint">비우면 ⋯ 버튼이 안 나와요.</span>'}</div>
+    <div class="row" style="margin-top:8px"><select id="moreAdd"><option value="">+ ⋯ 메뉴에 넣기</option>${KEYS.filter(k => !TBc().more.includes(k)).map(k => `<option value="${k}">${esc(Lb[k] || k)}</option>`).join("")}</select></div>`;
+  $("sbMenuTitle").oninput = e => SBc().menuTitle = e.target.value;
+  const TB = TBc();
+  $("ctaLabel").oninput = e => TB.button.label = e.target.value;
+  $("ctaKey").onchange = e => { if (e.target.value) { TB.button.key = e.target.value; delete TB.button.url; $("ctaUrl").hidden = true; } else { delete TB.button.key; TB.button.url = $("ctaUrl").value.trim(); $("ctaUrl").hidden = false; } };
+  $("ctaUrl").oninput = e => { TB.button.url = e.target.value.trim(); };
+  s.querySelectorAll("[data-mx]").forEach(b => b.onclick = () => { TB.more.splice(+b.dataset.mx, 1); drawMenu(); });
+  $("moreAdd").onchange = e => { if (e.target.value) { TB.more.push(e.target.value); drawMenu(); } };
+  s.querySelectorAll("[data-lb]").forEach(el => el.oninput = () => { Lb[el.dataset.lb] = el.value; });
+  const box = $("mn");
+  box.innerHTML = M.map((m, i) => m.sub
+    ? `<div class="card"><div class="acts"><span class="grow">묶음</span>${moveBtns(i, M.length)}</div>
+        <div class="row"><input type="text" class="no" style="width:64px;text-align:center" data-ic="${i}" value="${esc(m.icon || "")}" placeholder="아이콘"><input type="text" data-gt="${i}" value="${esc(m.title || "")}" placeholder="묶음 이름"></div>
+        <div class="chips">${m.sub.map((k, j) => `<span class="chip">${esc(Lb[k] || k)}<button type="button" data-sl="${i}:${j}" title="앞으로"${j ? "" : " disabled"}>‹</button><button type="button" data-sr="${i}:${j}" title="뒤로"${j < m.sub.length - 1 ? "" : " disabled"}>›</button><button type="button" data-sx="${i}:${j}" title="빼기">✕</button></span>`).join("")}</div>
+        <div class="row" style="margin-top:8px"><select data-sa="${i}"><option value="">+ 이 묶음에 메뉴 넣기</option>${KEYS.filter(k => !m.sub.includes(k)).map(k => `<option value="${k}">${esc(Lb[k] || k)} (${KEY_NAMES[k]})</option>`).join("")}</select></div></div>`
+    : `<div class="card"><div class="acts"><span class="grow">메뉴 하나</span>${moveBtns(i, M.length)}</div><div class="row"><input type="text" class="no" style="width:64px;text-align:center" data-ic="${i}" value="${esc(m.icon || "")}" placeholder="아이콘"><select data-mk="${i}">${opt(m.key)}</select></div></div>`).join("");
+  box.querySelectorAll("[data-ic]").forEach(el => el.oninput = () => { const m = M[+el.dataset.ic]; if (el.value.trim()) m.icon = el.value.trim(); else delete m.icon; });
+  box.querySelectorAll("[data-gt]").forEach(el => el.oninput = () => { M[+el.dataset.gt].title = el.value; });
+  box.querySelectorAll("[data-mk]").forEach(el => el.onchange = () => { M[+el.dataset.mk].key = el.value; drawMenu(); });
+  const ij = v => v.split(":").map(Number);
+  box.querySelectorAll("[data-sl]").forEach(b => b.onclick = () => { const [i, j] = ij(b.dataset.sl), a = M[i].sub; [a[j - 1], a[j]] = [a[j], a[j - 1]]; drawMenu(); });
+  box.querySelectorAll("[data-sr]").forEach(b => b.onclick = () => { const [i, j] = ij(b.dataset.sr), a = M[i].sub; [a[j + 1], a[j]] = [a[j], a[j + 1]]; drawMenu(); });
+  box.querySelectorAll("[data-sx]").forEach(b => b.onclick = () => { const [i, j] = ij(b.dataset.sx); M[i].sub.splice(j, 1); drawMenu(); });
+  box.querySelectorAll("[data-sa]").forEach(el => el.onchange = () => { if (el.value) { M[+el.dataset.sa].sub.push(el.value); drawMenu(); } });
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { M.splice(+b.dataset.del, 1); drawMenu(); });
+  wireList(box, M, drawMenu);
+  $("addOne").onclick = () => { M.push({ key: unused[0] || "profile" }); drawMenu(); };
+  $("addGroup").onclick = () => { M.push({ key: "group" + (M.length + 1), title: "새 묶음", sub: [] }); drawMenu(); };
+}
+
+// 테마
+function drawTheme() {
+  const s = paneEl("theme"), T = cfg.theme = Object.assign({ preset: "basic", mode: "light", toggle: true, colors: {} }, cfg.theme || {});
+  T.colors = T.colors || {};
+  s.innerHTML = `<h2>테마</h2>
+    <h3>색 조합</h3><div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button type="button" class="preset${T.preset === k ? " on" : ""}" data-pr="${k}">${p[0]}<span class="sw"><i style="background:${p[1]}"></i><i style="background:${p[2]}"></i><i style="background:${p[3]}"></i></span></button>`).join("")}</div>
+    <label>처음 보이는 밝기</label>
+    <select data-k="mode"><option value="light"${T.mode === "light" ? " selected" : ""}>밝게</option><option value="dark"${T.mode === "dark" ? " selected" : ""}>어둡게</option><option value="auto"${T.mode === "auto" ? " selected" : ""}>방문자 기기 설정 따라</option></select>
+    <label class="check"><input type="checkbox" data-k="toggle"${T.toggle !== false ? " checked" : ""}> 방문자가 ☾/☀ 버튼으로 밝기를 바꿀 수 있게</label>
+    <h3>색 직접 고르기 (선택)</h3><p class="hint">체크한 색만 위 색 조합을 덮어써요. 어두운 화면에서는 강조색만 써요.</p>
+    <div class="colors">${COLOR_KEYS.map(([k, n]) => `<div class="row"><label class="check no" style="margin:0;width:130px"><input type="checkbox" data-cc="${k}"${T.colors[k] ? " checked" : ""}> ${n}</label><input type="color" data-cv="${k}" value="${esc(T.colors[k] || PRESETS[T.preset] && (k === "accent" ? PRESETS[T.preset][3] : k === "bg" || k === "panel" ? PRESETS[T.preset][1] : PRESETS[T.preset][2]) || "#888888")}"></div>`).join("")}</div>`;
+  bind(s, T, "mode"); bind(s, T, "toggle");
+  s.querySelectorAll("[data-pr]").forEach(b => b.onclick = () => { T.preset = b.dataset.pr; drawTheme(); });
+  s.querySelectorAll("[data-cc]").forEach(el => el.onchange = () => { const k = el.dataset.cc; if (el.checked) T.colors[k] = s.querySelector(`[data-cv="${k}"]`).value; else delete T.colors[k]; });
+  s.querySelectorAll("[data-cv]").forEach(el => el.oninput = () => { const k = el.dataset.cv; T.colors[k] = el.value; s.querySelector(`[data-cc="${k}"]`).checked = true; });
+}
+
+// 갤러리
+function drawGallery() {
+  const s = paneEl("gallery"), GS = cfg.gallery = Object.assign({ style: "grid", ratio: "1/1", columns: 4 }, cfg.gallery || {}), GG = cfg.galleryGroups = cfg.galleryGroups || [["A", "ALL"]];
+  const ratios = [["1/1", "정사각형 1:1"], ["3/4", "세로형 3:4"], ["2/3", "세로형 2:3"], ["4/3", "가로형 4:3"], ["16/9", "와이드 16:9"]];
+  s.innerHTML = `<h2>갤러리</h2>
+    <label>보기 방식</label><select data-k="style"><option value="grid"${GS.style !== "list" ? " selected" : ""}>사진형 — 썸네일 바둑판</option><option value="list"${GS.style === "list" ? " selected" : ""}>목록형 — 작은 썸네일 + 제목 한 줄씩</option></select>
+    <div class="row"><div><label>사진형 썸네일 비율</label><select data-k="ratio">${ratios.map(r => `<option value="${r[0]}"${GS.ratio === r[0] ? " selected" : ""}>${r[1]}</option>`).join("")}${ratios.some(r => r[0] === GS.ratio) ? "" : `<option value="${esc(GS.ratio)}" selected>${esc(GS.ratio)}</option>`}</select></div>
+    <div><label>사진형 한 줄 칸 수 (PC)</label><input type="number" min="2" max="8" data-k="columns" value="${esc(GS.columns || 4)}"></div></div>
+    <h3>갤러리 탭</h3><p class="hint">탭이 하나면 탭 줄이 안 보여요. 값은 사진을 올릴 때 고르는 구분이에요 (영어·숫자로).</p><div id="gg"></div>
+    <button type="button" class="sub add" id="addG">+ 탭 추가</button>`;
+  ["style", "ratio", "columns"].forEach(k => bind(s, GS, k));
+  const box = $("gg");
+  const draw = () => {
+    box.innerHTML = GG.map((g, i) => `<div class="card"><div class="acts"><span class="grow">탭 ${i + 1}</span>${GG.length > 1 ? moveBtns(i, GG.length) : ""}</div><div class="row"><div><label style="margin-top:0">값</label><input type="text" data-gg="${i}" data-j="0" value="${esc(g[0])}"></div><div><label style="margin-top:0">보이는 이름</label><input type="text" data-gg="${i}" data-j="1" value="${esc(g[1])}"></div></div></div>`).join("");
+    box.querySelectorAll("[data-gg]").forEach(el => el.oninput = () => { GG[+el.dataset.gg][+el.dataset.j] = el.value.trim(); });
+    box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if (GG.length < 2) return; GG.splice(+b.dataset.del, 1); draw(); });
+    wireList(box, GG, draw);
+  };
+  draw();
+  $("addG").onclick = () => { GG.push(["G" + (GG.length + 1), "새 탭"]); draw(); };
+}
+
+// 위젯
+function drawWidgets() {
+  const s = paneEl("widgets"), W = cfg.widgets = cfg.widgets || [];
+  s.innerHTML = `<h2>위젯</h2><p class="hint">위젯 하나가 Widget 메뉴의 탭 하나예요. HTML·CSS·스크립트를 그대로 넣을 수 있어요. "첫 화면에도"를 켜면 메뉴 옆에도 늘 보여요.</p>
+    <div id="wg"></div><button type="button" class="sub add" id="addW">+ 위젯 추가</button>`;
+  const box = $("wg");
+  const draw = () => {
+    box.innerHTML = W.length ? W.map((w, i) => `<div class="card"><div class="acts"><span class="grow">위젯 ${i + 1}</span>${moveBtns(i, W.length)}</div>
+      <div class="row"><div><label style="margin-top:0">탭 이름</label><input type="text" data-w="${i}" data-f="tab" value="${esc(w.tab)}"></div><label class="check no" style="margin-top:18px"><input type="checkbox" data-wh="${i}"${w.home ? " checked" : ""}> 첫 화면에도</label></div>
+      <label>HTML</label><textarea class="code" data-w="${i}" data-f="html" spellcheck="false">${esc(w.html)}</textarea></div>`).join("") : '<p class="empty">아직 위젯이 없어요.</p>';
+    box.querySelectorAll("[data-w]").forEach(el => el.oninput = () => { W[+el.dataset.w][el.dataset.f] = el.value; });
+    box.querySelectorAll("[data-wh]").forEach(el => el.onchange = () => { const w = W[+el.dataset.wh]; if (el.checked) w.home = true; else delete w.home; });
+    box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if (!confirm("이 위젯을 뺄까요?")) return; W.splice(+b.dataset.del, 1); draw(); });
+    wireList(box, W, draw);
+  };
+  draw();
+  $("addW").onclick = () => { W.push({ tab: "WIDGET " + (W.length + 1), html: "<div>여기에 위젯 HTML</div>" }); draw(); };
+}
+
+function drawAll() { drawNav(); drawBasic(); drawProfile(); drawMusic(); drawTimeline(); drawChars(); drawMenu(); drawTheme(); drawGallery(); drawWidgets(); showPane(); }
+
+// ── 불러오기 ──
+async function load() {
+  if (!token()) { setStatus("먼저 GitHub 토큰을 넣어주세요.", "error"); return; }
+  try { localStorage.setItem("gh_token", token()); } catch (e) {}
+  setStatus("불러오는 중…");
+  try {
+    const src = await getText("config.js");
+    if (src == null) throw new Error("저장소에서 config.js를 못 찾았어요.");
+    const w = {}; new Function("window", src)(w);
+    if (!w.SITE_CONFIG) throw new Error("config.js를 읽지 못했어요. 파일에 오타가 없는지 확인해주세요.");
+    cfg = w.SITE_CONFIG; cfg.github = cfg.github || { owner: G.owner, repo: G.repo, branch: BRANCH };
+    timeline = JSON.parse((await getText("data/timeline.json")) || "[]");
+    chars = JSON.parse((await getText("data/characters.json")) || "[]");
+    dirtyTimeline = dirtyChars = false; uploads.clear(); removedChars.length = 0; charOpen = null; charEditor = null;
+    $("panes").innerHTML = ""; $("app").hidden = false; saveBtn.disabled = false;
+    drawAll();
+    setStatus("");
+  } catch (e) { setStatus(e.message, "error"); }
+}
+$("load-btn").onclick = load;
+
+// ── 저장: config.js · 타임라인 · 캐릭터 · 새 파일을 저장 1번으로 올려요 ──
+saveBtn.onclick = async () => {
+  if (!cfg) return;
+  saveBtn.disabled = true;
+  try {
+    const batch = await GHBatch.start(token());
+    // 열어 둔 캐릭터 소개 글: 새 사진까지 올리고 내용을 담아요
+    if (charOpen && charEditor) {
+      const c = charOpen;
+      const html = await charEditor.finalize(async (file, i, n) => {
+        setStatus(`소개 글 사진 올리는 중… (${i}/${n})`);
+        const { blob, ext } = await compressImage(file);
+        const p = `img/${uid()}.${ext}`; await batch.put(p, await fileB64(blob)); return p;
+      });
+      if (html !== c._loaded) { c._body = html; c._bodyDirty = true; dirtyChars = true; c._loaded = html; }
+    }
+    // 새 사진·음악
+    let n = 0;
+    for (const [key, u] of uploads) {
+      n++;
+      if (u.kind === "img") {
+        setStatus(`사진 정리 중… (${n}/${uploads.size})`);
+        const { blob, ext } = await compressImage(u.file, u.name === "char" ? 900 : 1600);
+        const p = `img/${u.name}-${uid().slice(0, 8)}.${ext}`;
+        setStatus(`사진 올리는 중… (${n}/${uploads.size})`);
+        await batch.put(p, await fileB64(blob)); u.apply(p);
+      } else {
+        const ext = (u.file.name.match(/\.([a-z0-9]{2,4})$/i) || [, "mp3"])[1].toLowerCase();
+        const p = `audio/${uid().slice(0, 8)}.${ext}`;
+        setStatus(`음악 올리는 중… (${n}/${uploads.size}) — 파일이 크면 시간이 걸려요`);
+        await batch.put(p, await fileB64(u.file)); u.apply(p);
+      }
+    }
+    // 캐릭터
+    if (dirtyChars) {
+      for (const c of chars) {
+        if (c._bodyDirty || c._new) await batch.put(`posts/characters/${c.id}.html`, utf8ToBase64(c._body || ""));
+      }
+      removedChars.forEach(id => batch.del(`posts/characters/${id}.html`));
+      const clean = chars.map(c => { const o = {}; Object.keys(c).forEach(k => { if (k[0] !== "_") o[k] = c[k]; }); return o; });
+      await batch.put("data/characters.json", utf8ToBase64(JSON.stringify(clean, null, 2) + "\n"));
+    }
+    if (dirtyTimeline) await batch.put("data/timeline.json", utf8ToBase64(JSON.stringify(timeline.filter(x => x.date || x.title || x.text), null, 2) + "\n"));
+    // 설정 (가사 칸 임시 값은 빼고)
+    const out = JSON.parse(JSON.stringify(cfg, (k, v) => k[0] === "_" ? undefined : v));
+    await batch.put("config.js", utf8ToBase64(genConfig(out)));
+    setStatus("저장 중…");
+    await batch.commit("Update site settings");
+    uploads.clear(); removedChars.length = 0; dirtyTimeline = dirtyChars = false;
+    chars.forEach(c => { delete c._new; delete c._bodyDirty; });
+    const keepOpen = charOpen; charOpen = null; charEditor = null;
+    $("panes").innerHTML = ""; drawAll();
+    if (keepOpen && chars.includes(keepOpen)) { charOpen = keepOpen; showCharEditor(); }
+    setStatus(`저장했어요! ${cfg.host === "github" ? "몇 분" : "1~2분"} 뒤 사이트를 새로고침하면 바뀐 게 보여요.`, "done");
+  } catch (e) { setStatus(e.message, "error"); }
+  finally { saveBtn.disabled = false; }
+};
+
+addEventListener("beforeunload", e => { if (uploads.size || dirtyTimeline || dirtyChars) { e.preventDefault(); e.returnValue = ""; } });
+if (token()) load();
+</script>
+</body>
+</html>

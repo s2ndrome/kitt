@@ -1,0 +1,12 @@
+/* 관리 도구 공통 모양 (각 도구의 기본 모양 위에 덮어써요) */
+body { background: #f7f7f5; color: #222; }
+main { box-shadow: none; border: 1px solid #e6e6e2; border-radius: 12px; }
+h1 { font-size: 18px; letter-spacing: -.01em; }
+label { color: #333; }
+input[type=text], input[type=password], input[type=url], input[type=number], select, textarea { border-color: #e2e2de; border-radius: 10px; background: #fff; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: #999; }
+button { background: #222; border-radius: 10px; }
+button.sub, button.secondary { background: #efefeb; color: #222; }
+button.del { background: #fbeceb; color: #b3261e; }
+.status.done { color: #2e7d4f; }
+html.embed main { border: 0; }

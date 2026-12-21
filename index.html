@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/"><!-- /diary/글제목 같은 주소에서도 파일을 사이트 맨 위에서 찾게 해요 -->
+<script>/* 404.html이 넘겨준 주소(/diary/글제목 같은)를 주소창에 되돌려 놓아요 */(function(){try{var p=new URLSearchParams(location.search).get("p");if(p&&p.charAt(0)==="/")history.replaceState(null,"",p+location.hash);}catch(e){}})();</script>
+<title>HOMEPAGE</title>
+<!-- <link rel="icon" type="image/png" href="img/favicon.png"> -->
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="theme.js"></script>
+</head>
+<body>
+
+<!-- 위쪽 바: 사이트 이름 · 검색창 · 버튼들 -->
+<header class="top">
+  <button class="ibtn side-toggle" id="sideBtn" aria-label="메뉴 열기·닫기" title="메뉴">☰</button>
+  <a href="/" id="brand">HOMEPAGE</a>
+  <label class="search"><input type="search" id="q" placeholder="search" autocomplete="off" aria-label="검색"><span aria-hidden="true">⌕</span></label>
+  <div class="tbtns">
+    <button class="ibtn" id="modeBtn" aria-label="밝게·어둡게 바꾸기" title="밝게·어둡게" hidden>☾</button>
+    <button class="ibtn" id="gridBtn" aria-label="사진 모아보기" title="갤러리">▦</button>
+    <div class="more"><button class="ibtn" id="moreBtn" aria-label="더보기" title="더보기" aria-expanded="false">⋯</button><div class="more-pop" id="morePop"></div></div>
+    <button class="cta" id="ctaBtn" hidden></button>
+  </div>
+</header>
+<nav class="adm" id="adm" hidden aria-label="관리">
+  <button data-adm="post">글쓰기</button><button data-adm="edit">글 수정</button><button data-adm="upload">사진</button><button data-adm="banner">배너</button><button data-adm="settings">설정</button>
+</nav>
+
+<div class="frame">
+  <!-- 왼쪽 사이드바: config.js의 menu(카테고리) · links(링크) · sidebar.extra(추가 링크) -->
+  <aside class="side" id="side">
+    <section class="sgroup"><h4 id="menuTitle">Category</h4><ul class="snav" id="index"></ul></section>
+    <section class="sgroup" id="linksBox" hidden><h4 id="linksTitle">Links</h4><ul class="slinks" id="links"></ul></section>
+    <section class="sgroup" id="extraBox" hidden><h4 id="extraTitle">More</h4><ul class="slinks" id="extra"></ul></section>
+  </aside>
+  <div class="side-dim" id="sideDim"></div>
+
+  <div class="content" id="content">
+    <!-- 첫 화면: 프로필 카드 + 새 글 + 첫 화면 위젯 -->
+    <main class="home" id="home">
+      <section class="hero" id="hero"></section>
+      <div class="home-cols">
+        <section class="recent" id="recent"></section>
+        <aside class="home-widgets" id="homeWidgets"></aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 글·메뉴 내용이 열리는 곳 (팝업형은 가운데 창, 티스토리형은 첫 화면 자리) -->
+<div class="wlayer" id="sheet">
+  <section class="win" id="win" role="dialog" aria-modal="true" aria-label="상세">
+    <header class="whd" id="whd"><h3 id="wttl"></h3><button class="wclose" id="close" aria-label="닫기">×</button></header>
+    <div class="wbody" id="body"></div>
+  </section>
+</div>
+
+<!-- 배경음악 플레이어 (곡이 없으면 숨겨져요) -->
+<div class="player" id="player" hidden>
+  <div class="pinfo"><b class="tt" id="tt"></b><span class="lyr" id="lyr"></span></div>
+  <div class="pbtns">
+    <button id="prev" aria-label="이전 곡">⏮</button>
+    <button id="pp" aria-label="재생">▶</button>
+    <button id="next" aria-label="다음 곡">⏭</button>
+  </div>
+  <audio id="au" preload="metadata"></audio>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

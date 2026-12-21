@@ -293,7 +293,7 @@
     body.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { openPost('gallery', b.dataset.id); }; });
   }
 
-  // 글 하나 열기: 위에 작은 경로(카테고리 › 글), 제목, 본문, 태그, 아래에 같은 카테고리의 다른 글
+  // 글 하나 열기: 제목, 본문, 태그, 아래에 같은 카테고리의 다른 글
   function openPost(cat, id, fromRoute) {
     if (!fromRoute) nav('/' + cat + '/' + encodeURIComponent(id));
     cur = cat; searchDraw = null;
@@ -303,7 +303,7 @@
     win.className = 'win w-post w-' + cat;
     markMenu(cat);
     setHead('');
-    var head = '<nav class="crumb"><button data-back>' + esc(title(cat)) + '</button><span>›</span></nav><h2 class="ptitle">' + esc(it.name || label(it)) + '</h2>';
+    var head = '<h2 class="ptitle">' + esc(it.name || label(it)) + '</h2>';
     // 다른 글: 이 글 앞뒤로 최대 4개
     var near = list.filter(function (x, j) { return j !== i && Math.abs(j - i) <= 2; }).slice(0, 4);
     var foot = (cat !== 'characters' && near.length ? '<section class="others"><h4>' + esc(title(cat)) + '의 다른 글</h4><ul>' +

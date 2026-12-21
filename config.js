@@ -48,13 +48,13 @@ window.SITE_CONFIG = {
   // icon: 이름 앞 작은 네모 칸에 들어갈 글자·이모지 (비우면 칸이 안 나와요). img/아이콘.png 같은 그림 경로도 돼요.
   // 쓸 수 있는 key: profile, characters, diary, cat1, cat2, gallery, timeline, banner, guest, widget
   menu: [
-    { key: 'profile', icon: '☺' },
-    { key: 'diary', icon: '✎' },
-    { key: 'cat1', icon: '◇' },
-    { key: 'cat2', icon: '○' },
-    { key: 'gallery', icon: '▦' },
-    { key: 'characters', icon: '✦' },
-    { key: 'more', title: '더보기', icon: '⋯', sub: ['timeline', 'widget', 'banner'] }
+    { key: 'profile' },
+    { key: 'diary' },
+    { key: 'cat1' },
+    { key: 'cat2' },
+    { key: 'gallery' },
+    { key: 'characters' },
+    { key: 'more', title: '더보기', sub: ['timeline', 'widget', 'banner'] }
   ],
 
   // 사이드바 칸 이름과 맨 아래 칸(밖으로 나가는 링크, ↗ 표시)

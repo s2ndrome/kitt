@@ -3,15 +3,18 @@
    본문에 넣은 사진은 저장할 때 finalize(upload)로 올라가요 (upload가 압축·업로드 후 경로를 돌려줘요). */
 (function () {
   const CSS = `
-  .re { position: relative; border: 1px solid rgba(0,0,0,.12); border-radius: 8px; background: #fff; }
-  .re-bar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px; border-bottom: 1px solid rgba(0,0,0,.08); background: #fafafa; border-radius: 8px 8px 0 0; }
-  .re-bar button, .re-bar select { margin: 0; height: 30px; min-width: 28px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: #1d1d1f; font: 500 13px/1 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; cursor: pointer; }
-  .re-bar button:hover, .re-bar select:hover { background: #ececf0; }
-  .re-bar button.on { background: #dfe9f0; color: #2a6f9c; }
-  .re-bar select { width: auto; padding: 0 4px; }
-  .re-bar .sep { width: 1px; height: 18px; margin: 0 3px; background: rgba(0,0,0,.12); }
+  .re { position: relative; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; }
+  .re:focus-within { border-color: #111; }
+  .re-bar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: nowrap; align-items: center; gap: 1px; padding: 6px 8px; border-bottom: 1px solid #ececec; background: #fff; border-radius: 8px 8px 0 0; overflow-x: auto; scrollbar-width: none; }
+  .re-bar::-webkit-scrollbar { display: none; }
+  .re-bar button, .re-bar select { flex: none; display: inline-grid; place-items: center; margin: 0; height: 30px; min-width: 30px; padding: 0 7px; border: 0; border-radius: 6px; background: transparent; color: #444; font: 500 13px/1 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; cursor: pointer; opacity: 1; }
+  .re-bar button:hover, .re-bar select:hover { background: #f2f2f2; color: #111; opacity: 1; }
+  .re-bar button.on { background: #111; color: #fff; }
+  .re-bar button.t { font-size: 12px; font-weight: 600; letter-spacing: .01em; }
+  .re-bar select { width: auto; height: 30px; padding: 0 24px 0 8px; color: #444; font-size: 12.5px; background-position: right 6px center; }
+  .re-bar .sep { flex: none; width: 1px; height: 16px; margin: 0 6px; background: #e5e5e5; }
   .re-bar .c { position: relative; }
-  .re-bar .c i { position: absolute; left: 7px; right: 7px; bottom: 4px; height: 3px; border-radius: 1px; }
+  .re-bar .c i { position: absolute; left: 8px; right: 8px; bottom: 5px; height: 2px; border-radius: 1px; }
   .re-bar .html { margin-left: auto !important; font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .04em; }
   .re-pop { position: absolute; z-index: 5; display: none; padding: 8px; border: 1px solid rgba(0,0,0,.12); border-radius: 8px; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
   .re-pop.open { display: block; }
@@ -21,8 +24,8 @@
   .re-pop .row input[type=color] { width: 34px; height: 24px; padding: 0; border: 1px solid rgba(0,0,0,.12); border-radius: 4px; background: none; }
   .re-pop .row button { margin: 0 0 0 auto; padding: 4px 8px; border: 1px solid rgba(0,0,0,.12); border-radius: 4px; background: #fff; color: #1d1d1f; font-size: 11.5px; font-weight: 500; cursor: pointer; }
   .re-area .spoiler { background: #e9edf1; border-bottom: 1px dashed #8e9aa6; border-radius: 3px; }
-  .re-area { min-height: 320px; max-height: 70vh; overflow-y: auto; padding: 16px 18px; outline: none; white-space: pre-line; word-break: break-word; font: 400 13.5px/1.9 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #3c3c43; }
-  .re-area:empty::before { content: attr(data-ph); color: #b0b0b5; }
+  .re-area { min-height: 320px; max-height: 70vh; overflow-y: auto; padding: 20px 22px; outline: none; white-space: pre-line; word-break: break-word; font: 400 15px/1.85 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #222; }
+  .re-area:empty::before { content: attr(data-ph); color: #b5b5b5; }
   .re-area p { margin: 0 0 16px; }
   .re-area img { display: block; width: auto; max-width: 100%; max-height: 360px; height: auto; margin: 6px 0; cursor: pointer; }
   .re-area img.sel { outline: 2px solid #86c4ee; }
@@ -30,7 +33,7 @@
   .re-area hr { border: 0; border-top: 1px solid #c0d1dc; margin: 18px 0; }
   .re-area a { color: #2a6f9c; }
   .re-area ul, .re-area ol { margin: 0 0 12px; padding-left: 22px; white-space: normal; }
-  .re-bar .mode { margin-left: auto !important; font: 600 11.5px/1 -apple-system, sans-serif; border: 1px solid rgba(0,0,0,.12) !important; background: #fff !important; }
+  .re-bar .mode { margin-left: auto !important; border: 1px solid #e5e5e5 !important; color: #111; font-weight: 600; }
   .re-area .mdb, .re-area .hb { position: relative; margin: 8px 0; padding: 24px 12px 10px; border: 1px dashed #9fb3c2; border-radius: 6px; background: #f7fafc; white-space: normal; cursor: pointer; }
   .re-area .mdb::before, .re-area .hb::before { content: "MARKDOWN 블록 · 눌러서 고치기"; position: absolute; top: 6px; left: 10px; font: 600 9.5px/1 ui-monospace, Menlo, monospace; letter-spacing: .06em; color: #7f97a9; }
   .re-area .hb::before { content: "HTML 블록 · 눌러서 고치기"; }
@@ -55,6 +58,21 @@
                   '#e5484d', '#f08c8c', '#f5a524', '#f7d070', '#46a758', '#9bd18f', '#8e4ec6', '#e8a6c8'];
   const SIZES = { small: '11px', big: '16px', bigger: '20px' };
 
+  const ICON = {
+    left: '<path d="M4 6h16M4 12h10M4 18h14"/>',
+    center: '<path d="M4 6h16M7 12h10M5 18h14"/>',
+    right: '<path d="M4 6h16M10 12h10M6 18h14"/>',
+    quote: '<path d="M7 7v4a3 3 0 0 1-3 3M14 7v4a3 3 0 0 1-3 3"/><path d="M4 7h3v4H4zM11 7h3v4h-3z"/>',
+    hr: '<path d="M4 12h16"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8" fill="currentColor"/><circle cx="4.5" cy="12" r=".8" fill="currentColor"/><circle cx="4.5" cy="18" r=".8" fill="currentColor"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    image: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 16-4.5-4.5L7 19"/>',
+    clear: '<path d="M6 5h12M12 5 9 19M15 13l5 5M20 13l-5 5"/>',
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+    redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'
+  };
+  const ic = n => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>';
+
   function RichEditor(ta, opts) {
     opts = opts || {};
     const base = opts.base || '../'; // 도구 페이지는 /tools/ 안에 있어서 img/... 를 보려면 ../ 이 필요해요
@@ -73,23 +91,23 @@
         '<button type="button" class="c" data-pop="fore" title="글자색">가<i style="background:#e5484d"></i></button>' +
         '<button type="button" class="c" data-pop="back" title="글자 배경색"><span style="padding:0 2px;background:#f7d070">가</span><i style="background:#f7d070"></i></button>' +
         '<span class="sep"></span>' +
-        '<button type="button" data-cmd="justifyLeft" title="왼쪽 정렬">⇤</button>' +
-        '<button type="button" data-cmd="justifyCenter" title="가운데 정렬">≡</button>' +
-        '<button type="button" data-cmd="justifyRight" title="오른쪽 정렬">⇥</button>' +
+        '<button type="button" data-cmd="justifyLeft" title="왼쪽 정렬">' + ic('left') + '</button>' +
+        '<button type="button" data-cmd="justifyCenter" title="가운데 정렬">' + ic('center') + '</button>' +
+        '<button type="button" data-cmd="justifyRight" title="오른쪽 정렬">' + ic('right') + '</button>' +
         '<span class="sep"></span>' +
-        '<button type="button" data-act="quote" title="인용">❝</button>' +
-        '<button type="button" data-act="hr" title="구분선">―</button>' +
-        '<button type="button" data-cmd="insertUnorderedList" title="목록">•</button>' +
-        '<button type="button" data-act="link" title="링크">🔗</button>' +
-        '<button type="button" data-act="image" title="사진">🖼</button>' +
-        '<button type="button" data-act="mdblock" title="마크다운 블록: 마크다운으로 쓴 부분을 글 안에 넣어요">MD 블록</button>' +
-        '<button type="button" data-act="htmlblock" title="HTML 블록: HTML 코드를 그대로 글 안에 넣어요">HTML 블록</button>' +
-        '<button type="button" data-act="spoiler" title="검열: 선택한 글을 흐리게 가려요 (누르면 보임). 검열된 글 안에서 누르면 풀려요">검열</button>' +
+        '<button type="button" data-act="quote" title="인용">' + ic('quote') + '</button>' +
+        '<button type="button" data-act="hr" title="구분선">' + ic('hr') + '</button>' +
+        '<button type="button" data-cmd="insertUnorderedList" title="목록">' + ic('list') + '</button>' +
+        '<button type="button" data-act="link" title="링크">' + ic('link') + '</button>' +
+        '<button type="button" data-act="image" title="사진">' + ic('image') + '</button>' +
+        '<button type="button" data-act="mdblock" title="마크다운 블록: 마크다운으로 쓴 부분을 글 안에 넣어요" class="t">MD</button>' +
+        '<button type="button" data-act="htmlblock" title="HTML 블록: HTML 코드를 그대로 글 안에 넣어요" class="t">HTML</button>' +
+        '<button type="button" data-act="spoiler" title="검열: 선택한 글을 흐리게 가려요 (누르면 보임). 검열된 글 안에서 누르면 풀려요" class="t">검열</button>' +
         '<span class="sep"></span>' +
-        '<button type="button" data-cmd="removeFormat" title="서식 지우기">⌫</button>' +
-        '<button type="button" data-cmd="undo" title="되돌리기">↶</button>' +
-        '<button type="button" data-cmd="redo" title="다시">↷</button>' +
-        '<select class="mode" title="편집 모드: 기본 / 마크다운 / HTML"><option value="rich">기본 모드</option><option value="md">마크다운 모드</option><option value="html">HTML 모드</option></select>' +
+        '<button type="button" data-cmd="removeFormat" title="서식 지우기">' + ic('clear') + '</button>' +
+        '<button type="button" data-cmd="undo" title="되돌리기">' + ic('undo') + '</button>' +
+        '<button type="button" data-cmd="redo" title="다시">' + ic('redo') + '</button>' +
+        '<select class="mode" title="편집 모드: 기본 / 마크다운 / HTML"><option value="rich">기본</option><option value="md">마크다운</option><option value="html">HTML</option></select>' +
       '</div>' +
       '<div class="re-area" contenteditable="true"></div>' +
       '<div class="re-pop"><div class="sw"></div><div class="row">직접 고르기 <input type="color" value="#6fb0dc"><button type="button" data-none>없애기</button></div></div>' +

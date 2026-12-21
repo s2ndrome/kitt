@@ -1,12 +1,121 @@
-/* 관리 도구 공통 모양 (각 도구의 기본 모양 위에 덮어써요) */
-body { background: #f7f7f5; color: #222; }
-main { box-shadow: none; border: 1px solid #e6e6e2; border-radius: 12px; }
+/* ─────────────────────────────────────────────
+   관리 도구 공통 모양 (글쓰기 · 글 수정 · 사진 · 배너 · 설정 · 잠금)
+   각 도구 파일의 기본 모양 위에 덮어써요. 사이트(style.css)와 같은 느낌으로 맞췄어요.
+   색을 바꾸려면 아래 변수만 고치면 돼요.
+   ───────────────────────────────────────────── */
+:root {
+  --a-fg: #111;
+  --a-muted: #8a8a8a;
+  --a-line: #e5e5e5;
+  --a-soft: #f5f5f5;
+  --a-bg: #fff;
+  --a-accent: #111;
+  --a-danger: #c0362c;
+  --a-ok: #2e7d4f;
+  --a-radius: 8px;
+}
+
+html body { background: var(--a-soft); color: var(--a-fg); font-size: 14px; }
+html main { border: 1px solid var(--a-line); border-radius: 12px; box-shadow: none; }
+html.embed body { background: transparent; }
+html.embed main { border: 0; padding: 4px 12px 0; }
+
 h1 { font-size: 18px; letter-spacing: -.01em; }
-label { color: #333; }
-input[type=text], input[type=password], input[type=url], input[type=number], select, textarea { border-color: #e2e2de; border-radius: 10px; background: #fff; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: #999; }
-button { background: #222; border-radius: 10px; }
-button.sub, button.secondary { background: #efefeb; color: #222; }
-button.del { background: #fbeceb; color: #b3261e; }
-.status.done { color: #2e7d4f; }
-html.embed main { border: 0; }
+html h2 { font-size: 15px; font-weight: 700; margin-top: 28px; }
+html h3 { font-size: 13px; font-weight: 700; }
+html p.hint, html .hint, html .empty { color: var(--a-muted); font-size: 12.5px; }
+
+/* 칸 이름 */
+html label { display: block; margin: 22px 0 8px; color: var(--a-fg); font-size: 13px; font-weight: 600; letter-spacing: -.005em; }
+html label small, .lhint { display: block; margin-top: 2px; color: var(--a-muted); font-size: 12px; font-weight: 400; }
+
+/* 입력 칸 */
+html input[type=text], html input[type=password], html input[type=url], html input[type=number], html select, html textarea {
+  width: 100%; padding: 0 14px; border: 1px solid var(--a-line); border-radius: var(--a-radius);
+  background: var(--a-bg); color: var(--a-fg); font: inherit; font-size: 14px; transition: border-color .15s;
+}
+html input[type=text], html input[type=password], html input[type=url], html input[type=number], html select { height: 42px; }
+html textarea { padding: 12px 14px; line-height: 1.7; }
+html textarea.code { font-size: 12.5px; }
+html input::placeholder, html textarea::placeholder { color: #b5b5b5; }
+html input:focus, html select:focus, html textarea:focus { outline: none; border-color: var(--a-fg); }
+html select {
+  appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer;
+  background: var(--a-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
+}
+
+/* 체크 칸 */
+html input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--a-accent); cursor: pointer; flex: none; }
+html .checkbox-row, html .check { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+html .checkbox-row label, html .check { margin-top: 18px; color: var(--a-fg); font-size: 13.5px; font-weight: 400; cursor: pointer; }
+html .checkbox-row label { margin: 0; }
+
+/* 버튼: 검정(주요) · 테두리(보조) · 빨강 글자(삭제) */
+html button {
+  height: 40px; padding: 0 18px; border: 1px solid var(--a-accent); border-radius: var(--a-radius);
+  background: var(--a-accent); color: #fff; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: opacity .15s, background .15s;
+}
+html button:hover { opacity: .85; }
+html button:disabled { opacity: .35; cursor: default; }
+html button.sub, html button.secondary, html #draft-btn, html .item .acts button, html .card .acts button {
+  background: var(--a-bg); color: var(--a-fg); border-color: var(--a-line);
+}
+html button.sub:hover, html button.secondary:hover, html #draft-btn:hover, html .item .acts button:hover, html .card .acts button:hover { opacity: 1; border-color: var(--a-fg); }
+html button.del, html .item .acts button.del { background: var(--a-bg); color: var(--a-danger); border-color: var(--a-line); }
+html button.del:hover { border-color: var(--a-danger); }
+html button.sm, html .item .acts button, html .card .acts button { height: 30px; padding: 0 10px; font-size: 12px; font-weight: 500; }
+
+/* 상태 글 */
+html .status { font-size: 12.5px; color: var(--a-muted); }
+html .status.error { color: var(--a-danger); }
+html .status.done { color: var(--a-ok); font-weight: 600; }
+
+/* 사진 넣는 칸 (끌어다 놓기 · 붙여넣기) */
+html .drop { padding: 22px 16px; border: 1px dashed #d4d4d4; border-radius: var(--a-radius); background: var(--a-bg); text-align: center; }
+html .drop.over { border-color: var(--a-fg); background: var(--a-soft); }
+html .drop p { margin: 0 0 12px; color: var(--a-muted); font-size: 12.5px; }
+html .drop p b { color: var(--a-fg); font-weight: 600; }
+html .drop img { margin: 0 auto 12px; border-color: var(--a-line); border-radius: 6px; }
+html input[type=file] { width: auto; max-width: 100%; color: var(--a-muted); font: inherit; font-size: 12.5px; }
+html input[type=file]::file-selector-button {
+  height: 32px; margin-right: 10px; padding: 0 14px; border: 1px solid var(--a-line); border-radius: var(--a-radius);
+  background: var(--a-bg); color: var(--a-fg); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+html input[type=file]::file-selector-button:hover { border-color: var(--a-fg); }
+
+html hr { border: 0; border-top: 1px solid var(--a-line); margin: 32px 0 0; }
+html details { border-color: var(--a-line); border-radius: var(--a-radius); background: var(--a-bg); }
+
+/* 배너 목록 */
+html .item { border-color: var(--a-line); border-radius: var(--a-radius); }
+html .item.mine { border-color: var(--a-fg); background: var(--a-bg); }
+html .item .meta { color: var(--a-muted); }
+html .item .meta em { color: var(--a-fg); }
+
+/* 설정 탭 */
+html .nav { gap: 2px; margin: 8px 0 8px; padding: 0; border-bottom: 1px solid var(--a-line); background: var(--a-bg); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+html .nav::-webkit-scrollbar { display: none; }
+html .nav button { flex: none; height: 40px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--a-muted); font-weight: 500; }
+html .nav button:hover { opacity: 1; color: var(--a-fg); }
+html .nav button.on { color: var(--a-fg); border-bottom-color: var(--a-fg); font-weight: 600; background: none; }
+html .card { border-color: var(--a-line); border-radius: var(--a-radius); padding: 16px; }
+html .card .acts .grow { color: var(--a-muted); }
+html .preset { border: 1px solid var(--a-line); border-radius: var(--a-radius); background: var(--a-bg); color: var(--a-fg); height: auto; padding: 10px; font-weight: 500; }
+html .preset.on { border-color: var(--a-fg); box-shadow: inset 0 0 0 1px var(--a-fg); }
+html .chip { background: var(--a-soft); }
+html .chip button { height: auto; border: 0; background: none; color: var(--a-muted); }
+html .tap { background: var(--a-soft); border-radius: var(--a-radius); }
+html .bar { justify-content: space-between; padding: 12px 16px; background: rgba(255,255,255,.96); border-top: 1px solid var(--a-line); }
+html .bar .status { flex: 1; }
+html .bar button { height: 40px; padding: 0 26px; font-size: 14px; }
+html #reload-btn, html #load-btn { background: var(--a-bg); color: var(--a-fg); border-color: var(--a-line); }
+
+/* 임시저장 · 사진 목록 같은 작은 버튼들 */
+html .draft-save, html .draft-bar button:not(.go) { background: var(--a-bg); color: var(--a-fg); border-color: var(--a-line); }
+html .draft-note { color: var(--a-muted); font-size: 12px; }
+html .draft-bar { border: 1px solid var(--a-line); border-radius: var(--a-radius); background: var(--a-soft); }
+html .draft-bar button { height: 30px; padding: 0 12px; font-size: 12px; }
+html .photo-list-item img { border-color: var(--a-line); }
+html .photo-list-item.is-thumb img { border: 2px solid var(--a-fg); }
+html .photo-order-row button, html .photo-list-item .remove-btn { height: 26px; padding: 0; background: var(--a-bg); color: var(--a-fg); border-color: var(--a-line); font-size: 11px; }
+html .photo-list-item .remove-btn { color: var(--a-danger); }

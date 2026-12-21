@@ -72,7 +72,7 @@
   .status.error { color: #d32f2f; }
   .status.done { color: #1a8a3e; font-weight: 600; }
 </style>
-<link rel="stylesheet" href="admin.css?v=20261222a">
+<link rel="stylesheet" href="admin.css?v=20261223a">
 </head>
 <body>
 <main>
@@ -108,10 +108,10 @@
   <input type="text" id="tags" placeholder="예: 일상, 여행">
   <div class="checkbox-row">
     <input type="checkbox" id="pin-check">
-    <label for="pin-check">목록 맨 위에 고정 📌</label>
+    <label for="pin-check">목록 맨 위에 고정</label>
   </div>
 
-  <label for="content">내용 (사진은 🖼 버튼, 끌어다 놓기, 붙여넣기로 넣을 수 있어요 — 올릴 때 메타데이터는 자동으로 지워져요)</label>
+  <label for="content">내용<small>사진은 사진 버튼, 끌어다 놓기, 붙여넣기로 넣어요. 올릴 때 위치 같은 사진 정보는 저절로 지워져요.</small></label>
   <textarea id="content" placeholder="여기에 글을 써주세요"></textarea>
 
   <div class="checkbox-row">
@@ -127,7 +127,7 @@
   <p class="status" id="status"></p>
 </main>
 
-<script src="editor.js?v=20261124a"></script>
+<script src="editor.js?v=20261223a"></script>
 <script src="commit.js?v=20261114a"></script>
 <script src="draft.js?v=20261114a"></script>
 <script>

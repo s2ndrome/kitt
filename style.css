@@ -295,3 +295,5 @@ button:hover img.blur, button:focus img.blur { filter: blur(6px); }
 .lb.one .lb-p, .lb.one .lb-n { display: none; }
 .lb-c { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #ddd; font-size: 13px; }
 html.lb-open { overflow: hidden; }
+/* 관리 화면이 열려 있을 땐 위쪽 관리 메뉴(글쓰기·글 수정…)를 숨겨요. 안쪽 탭과 겹쳐서요. */
+body:has(#sheet.open .w-admin) .adm { display: none; }

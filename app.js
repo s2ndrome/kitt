@@ -62,7 +62,7 @@
 
   // ── 내용 창 ──
   var sheet = $('sheet'), win = $('win'), body = $('body'), homeEl = $('home'), cur = null;
-  // 화면 방식: 'popup'이면 가운데 창으로, 'page'면 첫 화면 자리에 바로 열려요 (티스토리처럼)
+  // 화면 방식: 'popup'이면 가운데 창으로, 'page'(웹형)면 첫 화면 자리에 바로 열려요
   var PAGE = C.view === 'page';
   var HOME = C.pageHome && C.pageHome !== 'home' ? C.pageHome : '';
   if (PAGE) { document.body.classList.add('mode-page'); homeEl.parentNode.insertBefore(sheet, homeEl.nextSibling); }

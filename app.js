@@ -336,7 +336,7 @@
     var P = C.profile || {};
     var links = (C.links || []).filter(function (l) { return l && l[0] && l[1]; });
     render('<div class="about">' +
-      '<div class="ahead">' + (P.image ? '<img class="aimg" src="' + esc(P.image) + '" alt="">' : '<span class="aimg noimg"></span>') +
+      '<div class="ahead">' + (P.image ? '<img class="aimg" src="' + esc(P.image) + '" alt="">' : '') +
       '<div><b>' + (P.name || C.title || '') + '</b>' + (P.handle ? '<small>' + esc(P.handle) + '</small>' : '') + '</div></div>' +
       ((P.lines || []).length ? '<div class="atext">' + P.lines.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' : '') +
       ((P.notice || []).length ? '<div class="anote"><span>공지</span><div>' + P.notice.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></div>' : '') +
@@ -434,7 +434,7 @@
   function renderHome() {
     var P = C.profile || {};
     var pf = document.createElement('section'); pf.className = 'sprof';
-    pf.innerHTML = (P.image ? '<img class="savatar" src="' + esc(P.image) + '" alt="">' : '<span class="savatar noimg"></span>') +
+    pf.innerHTML = (P.image ? '<img class="savatar" src="' + esc(P.image) + '" alt="">' : '') +
       '<b>' + (P.name || C.title || '') + '</b>' + (P.handle ? '<small>' + esc(P.handle) + '</small>' : '');
     pf.onclick = function () { open('profile'); };
     $('side').insertBefore(pf, $('side').firstChild);

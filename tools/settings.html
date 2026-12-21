@@ -491,7 +491,7 @@ function drawTheme() {
     <h3>색 조합</h3><div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button type="button" class="preset${T.preset === k ? " on" : ""}" data-pr="${k}">${p[0]}<span class="sw"><i style="background:${p[1]}"></i><i style="background:${p[2]}"></i><i style="background:${p[3]}"></i></span></button>`).join("")}</div>
     <label>처음 보이는 밝기</label>
     <select data-k="mode"><option value="light"${T.mode === "light" ? " selected" : ""}>밝게</option><option value="dark"${T.mode === "dark" ? " selected" : ""}>어둡게</option><option value="auto"${T.mode === "auto" ? " selected" : ""}>방문자 기기 설정 따라</option></select>
-    <label class="check"><input type="checkbox" data-k="toggle"${T.toggle !== false ? " checked" : ""}> 방문자가 ☾/☀ 버튼으로 밝기를 바꿀 수 있게</label>
+    <label class="check"><input type="checkbox" data-k="toggle"${T.toggle !== false ? " checked" : ""}> 방문자가 다크 모드 버튼으로 밝기를 바꿀 수 있게</label>
     <h3>색 직접 고르기 (선택)</h3><p class="hint">체크한 색만 위 색 조합을 덮어써요. 어두운 화면에서는 강조색만 써요.</p>
     <div class="colors">${COLOR_KEYS.map(([k, n]) => `<div class="row"><label class="check no" style="margin:0;width:130px"><input type="checkbox" data-cc="${k}"${T.colors[k] ? " checked" : ""}> ${n}</label><input type="color" data-cv="${k}" value="${esc(T.colors[k] || PRESETS[T.preset] && (k === "accent" ? PRESETS[T.preset][3] : k === "bg" || k === "panel" ? PRESETS[T.preset][1] : PRESETS[T.preset][2]) || "#888888")}"></div>`).join("")}</div>`;
   bind(s, T, "mode"); bind(s, T, "toggle");

@@ -19,9 +19,7 @@
   <a href="/" id="brand">HOMEPAGE</a>
   <label class="search"><input type="search" id="q" placeholder="search" autocomplete="off" aria-label="검색"><span aria-hidden="true">⌕</span></label>
   <div class="tbtns">
-    <button class="ibtn" id="modeBtn" aria-label="밝게·어둡게 바꾸기" title="밝게·어둡게" hidden>☾</button>
-    <button class="ibtn" id="gridBtn" aria-label="사진 모아보기" title="갤러리">▦</button>
-    <div class="more"><button class="ibtn" id="moreBtn" aria-label="더보기" title="더보기" aria-expanded="false">⋯</button><div class="more-pop" id="morePop"></div></div>
+    <div class="more" hidden><button class="ibtn" id="moreBtn" aria-label="더보기" title="더보기" aria-expanded="false">⋯</button><div class="more-pop" id="morePop"></div></div>
     <button class="cta" id="ctaBtn" hidden></button>
   </div>
 </header>
@@ -35,6 +33,8 @@
     <section class="sgroup"><h4 id="menuTitle">Category</h4><ul class="snav" id="index"></ul></section>
     <section class="sgroup" id="linksBox" hidden><h4 id="linksTitle">Links</h4><ul class="slinks" id="links"></ul></section>
     <section class="sgroup" id="extraBox" hidden><h4 id="extraTitle">More</h4><ul class="slinks" id="extra"></ul></section>
+    <!-- 밝게·어둡게 (config.js theme.toggle이 false면 안 나와요) -->
+    <button class="smode" id="modeBtn" hidden></button>
   </aside>
   <div class="side-dim" id="sideDim"></div>
 

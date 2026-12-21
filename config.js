@@ -25,7 +25,7 @@ window.SITE_CONFIG = {
   // 테마
   //  preset: 'basic'(흰색) / 'cream'(크림) / 'pink'(핑크) / 'mint'(민트) / 'sky'(하늘) / 'mono'(모노)
   //  mode: 처음 보이는 밝기 'light' / 'dark' / 'auto'(방문자 기기 설정 따라)
-  //  toggle: true면 위쪽에 ☾/☀ 버튼이 생겨서 방문자가 밝기를 바꿀 수 있어요
+  //  toggle: true면 사이드바 아래에 다크 모드 버튼이 생겨서 방문자가 밝기를 바꿀 수 있어요
   //  colors: 직접 고른 색으로 덮어써요. 예: { accent: '#e46f8e', bg: '#fffaf0' } (bg, fg, muted, line, panel, soft, accent)
   theme: { preset: 'basic', mode: 'light', toggle: true, colors: {} },
 
@@ -71,7 +71,7 @@ window.SITE_CONFIG = {
   //  more: ⋯ 버튼을 누르면 나오는 메뉴
   topbar: {
     button: { label: '방명록', key: 'guest' },
-    more: ['timeline', 'banner', 'guest']
+    more: []
   },
 
   // 프로필: 사이드바 위쪽(사진·이름·아이디)과 소개 창에 들어가요 (HTML 써도 돼요)

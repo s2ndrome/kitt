@@ -499,10 +499,9 @@
     else { open('search'); setTimeout(function () { $('q').focus(); }, 0); }
   });
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (cur !== 'search') open('search'); } });
-  $('gridBtn').onclick = function () { open('gallery'); };
   var TB = C.topbar || {};
   var MORE = (TB.more || []).filter(shown);
-  if (!MORE.length) $('moreBtn').parentNode.hidden = true;
+  $('moreBtn').parentNode.hidden = !MORE.length;
   $('morePop').innerHTML = MORE.map(function (k) { return '<button data-k="' + esc(k) + '">' + esc(title(k)) + '</button>'; }).join('');
   $('morePop').querySelectorAll('button').forEach(function (b) { b.onclick = function () { $('moreBtn').parentNode.classList.remove('open'); open(b.dataset.k); }; });
   $('moreBtn').onclick = function (e) { e.stopPropagation(); var p = $('moreBtn').parentNode; p.classList.toggle('open'); $('moreBtn').setAttribute('aria-expanded', p.classList.contains('open')); };
@@ -515,7 +514,7 @@
   var mb = $('modeBtn'), TH = C.theme || {};
   if (TH.toggle !== false && window.SiteTheme) {
     mb.hidden = false;
-    var mIcon = function () { mb.textContent = SiteTheme.mode() === 'dark' ? '☀' : '☾'; };
+    var mIcon = function () { mb.textContent = SiteTheme.mode() === 'dark' ? '라이트 모드' : '다크 모드'; };
     mIcon();
     mb.onclick = function () { SiteTheme.set(SiteTheme.mode() === 'dark' ? 'light' : 'dark'); mIcon(); };
   }

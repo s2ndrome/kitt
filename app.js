@@ -97,9 +97,12 @@
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && !PAGE && sheet.classList.contains('open')) close(); });
 
   // ── 주소 (예: /diary/글제목) ──
-  function nav(path) { if (location.pathname !== path) history.pushState(null, '', path); }
+  // ROOT: 사이트가 놓인 위치 ('/' 또는 '/저장소/'). path는 '/diary/글제목'처럼 ROOT 기준이에요.
+  var ROOT = window.SITE_ROOT || '/';
+  function nav(path) { var full = ROOT + path.replace(/^\//, ''); if (location.pathname !== full) history.pushState(null, '', full); }
   function route() {
-    var parts = location.pathname.replace(/^\/+|\/+$/g, '').split('/').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    var here = location.pathname.indexOf(ROOT) === 0 ? location.pathname.slice(ROOT.length) : location.pathname;
+    var parts = here.replace(/^\/+|\/+$/g, '').split('/').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } });
     if (!parts[0]) {
       if (PAGE && HOME) return open(HOME, { noNav: true });
       return goHome();
@@ -366,7 +369,7 @@
   function gbApi(method, data) {
     var h = { Accept: 'application/json' }, t = tok(); if (t) h['x-admin-token'] = t;
     if (data) h['Content-Type'] = 'application/json';
-    return fetch('/api/guestbook', { method: method, headers: h, body: data ? JSON.stringify(data) : undefined, cache: 'no-store' })
+    return fetch('api/guestbook', { method: method, headers: h, body: data ? JSON.stringify(data) : undefined, cache: 'no-store' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw j; return j; }); });
   }
   function guestView(pg) {
@@ -540,7 +543,7 @@
     var T = [['post', '글쓰기'], ['edit', '글 수정'], ['upload', '사진 업로드'], ['banner', '배너'], ['settings', '설정']];
     win.className = 'win w-admin'; setHead('');
     render('<nav class="tabs">' + T.map(function (t) { return '<button data-t="' + t[0] + '"' + (t[0] === tab ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') +
-      (tok() ? '<button data-out>로그아웃</button>' : '') + '</nav><iframe class="admframe" src="/tools/' + tab + '.html?embed=1&v=' + Date.now() + '" title="관리"></iframe>');
+      (tok() ? '<button data-out>로그아웃</button>' : '') + '</nav><iframe class="admframe" src="tools/' + tab + '.html?embed=1&v=' + Date.now() + '" title="관리"></iframe>');
     body.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { openAdmin(b.dataset.t, true); }; });
     var o = body.querySelector('[data-out]');
     if (o) o.onclick = function () { if (!confirm('이 브라우저에서 관리 메뉴를 끌까요? (토큰이 지워져요)')) return; try { localStorage.removeItem('gh_token'); sessionStorage.removeItem('adm_ok'); } catch (e) {} admSync(); close(); };
@@ -584,7 +587,7 @@
     player();
     admSync();
     // 다른 기기에서 처음 쓸 때: 주소 뒤에 /admin 을 붙여 들어와서 토큰을 한 번 넣으면 돼요
-    if (location.hash === '#admin') history.replaceState(null, '', '/admin');
+    if (location.hash === '#admin') history.replaceState(null, '', ROOT + 'admin');
     route();
   });
 })();

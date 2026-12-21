@@ -17,7 +17,7 @@ window.SITE_CONFIG = {
   // 사이트를 올릴 곳 (README의 "시작하기"에서 둘 중 하나를 골라요)
   //  'vercel' : Vercel에 올려요. 방명록까지 모든 기능을 써요.
   //  'github' : GitHub Pages에 올려요. 가입할 곳이 하나 줄지만 방명록은 메뉴에서 빠져요.
-  host: 'vercel',
+  host: 'github',
 
   // 관리 도구가 글을 올릴 GitHub 저장소 (README의 "관리 도구 쓰기" 참고)
   github: { owner: 's2ndrome', repo: 'kitt', branch: 'main' },

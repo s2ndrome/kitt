@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<base href="/"><!-- /diary/글제목 같은 주소에서도 파일을 사이트 맨 위에서 찾게 해요 -->
-<script>/* 404.html이 넘겨준 주소(/diary/글제목 같은)를 주소창에 되돌려 놓아요 */(function(){try{var p=new URLSearchParams(location.search).get("p");if(p&&p.charAt(0)==="/")history.replaceState(null,"",p+location.hash);}catch(e){}})();</script>
+<script>
+/* 사이트가 놓인 위치(SITE_ROOT)를 정하고, 파일을 거기서 찾게 해요.
+   - 보통은 '/' (Vercel, 내 도메인, 아이디.github.io)
+   - 아이디.github.io/저장소/ 처럼 하위 폴더에 올리면 '/저장소/'
+   그리고 404.html이 넘겨준 주소(/diary/글제목 같은)를 주소창에 되돌려 놓아요. */
+(function(){
+  var R = '/';
+  if (/\.github\.io$/.test(location.hostname)) R = location.pathname.replace(/[^\/]*$/, '') || '/';
+  window.SITE_ROOT = R;
+  document.write('<base href="' + R + '">');
+  try { var p = new URLSearchParams(location.search).get("p"); if (p && p.charAt(0) === "/") history.replaceState(null, "", R + p.slice(1) + location.hash); } catch (e) {}
+})();
+</script>
 <title>HOMEPAGE</title>
 <!-- <link rel="icon" type="image/png" href="img/favicon.png"> -->
 <link rel="stylesheet" href="style.css">
@@ -16,7 +27,7 @@
 <!-- 위쪽 바: 사이트 이름 · 검색창 · 버튼들 -->
 <header class="top">
   <button class="ibtn side-toggle" id="sideBtn" aria-label="메뉴 열기·닫기" title="메뉴">☰</button>
-  <a href="/" id="brand">HOMEPAGE</a>
+  <a href="./" id="brand">HOMEPAGE</a>
   <label class="search"><input type="search" id="q" placeholder="search" autocomplete="off" aria-label="검색"><span aria-hidden="true">⌕</span></label>
   <div class="tbtns">
     <div class="more" hidden><button class="ibtn" id="moreBtn" aria-label="더보기" title="더보기" aria-expanded="false">⋯</button><div class="more-pop" id="morePop"></div></div>

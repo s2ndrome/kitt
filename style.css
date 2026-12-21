@@ -128,24 +128,24 @@ html[data-mode="dark"][data-theme="sky"]   { --bg: #12171d; --panel: #192029; --
 .pbtns button { padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .pbtns button:hover, .pbtns #pp { color: var(--fg); }
 
-/* ── 팝업형 (view: 'popup'): 오른쪽에서 밀려 나오는 패널 ── */
-.wlayer { position: fixed; inset: 0; display: none; align-items: stretch; justify-content: flex-end; background: rgba(0,0,0,.2); z-index: 40; }
+/* ── 팝업형 (view: 'popup'): 가운데 창 ── */
+.wlayer { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.25); z-index: 40; }
 .wlayer.open { display: flex; }
-.win { position: relative; width: min(680px, 100%); height: 100%; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); overflow: hidden; animation: slidein .22s ease-out; }
-@keyframes slidein { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.win { position: relative; width: min(760px, 100%); max-height: 88vh; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 16px 48px rgba(0,0,0,.12); overflow: hidden; animation: popin .18s ease-out; }
+@keyframes popin { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 .whd { display: flex; align-items: center; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
 .whd h3 { flex: 1; margin: 0; font-size: 17px; }
 .wclose { padding: 4px 6px; font-size: 22px; line-height: 1; color: var(--muted); }
 .wclose:hover { color: var(--fg); }
 .wbody { flex: 1; padding: 22px 24px 32px; overflow: auto; }
-.w-admin { width: min(960px, 100%); }
+.w-admin { width: min(960px, 100%); height: 90vh; }
 .w-admin .wbody { flex: 1; display: flex; flex-direction: column; }
 .admframe { flex: 1; width: 100%; border: 0; min-height: 60vh; }
 
 /* ── 웹형 (view: 'page', 기본): 오른쪽 내용 자리에 바로 열려요 ── */
 .mode-page .wlayer { position: static; display: none; padding: 0; background: none; }
 .mode-page .wlayer.open { display: block; }
-.mode-page .win { animation: none; border-left: 0; height: auto; width: auto; max-width: 860px; max-height: none; box-shadow: none; border-radius: 0; background: none; overflow: visible; }
+.mode-page .win { animation: none; border: 0; height: auto; width: auto; max-width: 860px; max-height: none; box-shadow: none; border-radius: 0; background: none; overflow: visible; }
 .mode-page .whd { padding: 0 0 18px; border-bottom: 0; }
 .mode-page .whd h3 { font-size: 15px; }
 .mode-page .wbody { padding: 0; overflow: visible; }

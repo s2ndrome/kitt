@@ -63,7 +63,7 @@ window.SITE_CONFIG = {
     menuTitle: 'CATEGORY',
     linksTitle: 'LINKS',
     extraTitle: 'SUPPORT',
-    extra: [['문의하기', 'https://example.com/', '✉']]
+    extra: []
   },
 
   // 위쪽 바 오른쪽 버튼
@@ -84,10 +84,7 @@ window.SITE_CONFIG = {
   },
 
   // 사이드바 LINKS 칸과 소개 창의 링크 [이름, 주소, 아이콘]
-  links: [
-    ['X', 'https://x.com/', '𝕏'],
-    ['Blog', 'https://example.com/', '✎']
-  ],
+  links: [],
 
   // 갤러리 탭 [값, 이름]. 탭이 하나면 탭 줄이 안 보여요.
   galleryGroups: [['A', 'ALL']],

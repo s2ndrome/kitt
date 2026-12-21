@@ -7,7 +7,7 @@
   // GitHub Pages처럼 /diary/글제목 주소를 모르는 곳에서 이 페이지가 떠요.
   // 홈으로 주소를 넘기면, 홈이 그 창을 바로 열어줘요.
   // 아이디.github.io/저장소/ 처럼 하위 폴더에 올렸으면 그 폴더를 앞에 붙여요.
-  var KEYS = ['profile', 'characters', 'diary', 'cat1', 'cat2', 'gallery', 'timeline', 'banner', 'guest', 'widget', 'search', 'admin'];
+  var KEYS = ['profile', 'characters', 'prompt', 'diary', 'cat1', 'cat2', 'gallery', 'timeline', 'banner', 'guest', 'widget', 'search', 'admin'];
   var path = location.pathname, root = '/';
   var first = path.split('/')[1];
   if (/\.github\.io$/.test(location.hostname) && first && KEYS.indexOf(decodeURIComponent(first)) < 0) {

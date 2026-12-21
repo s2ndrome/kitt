@@ -250,14 +250,18 @@ html[data-mode="dark"][data-theme="sky"]   { --bg: #12171d; --panel: #192029; --
 .blist li > a, .blist li > div { display: flex; align-items: center; gap: 16px; padding: 12px 4px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
 .blist a:hover b { color: var(--accent); }
 .bimg { flex: none; width: 200px; max-width: 45%; }
-.bimg img { display: block; width: 100%; height: auto; }
-.bimg .noimg { aspect-ratio: 200/40; }
+.bimg img, .bimg .noimg { display: block; width: 100%; aspect-ratio: var(--bratio, 4/1); object-fit: cover; background: var(--soft); }
+/* 한 줄에 2개 이상: 바둑판 (배너 위, 이름 아래) */
+.bgrid { display: grid; grid-template-columns: repeat(min(var(--bcols), 2), 1fr); gap: 22px 14px; border-top: 0; }
+@media (min-width: 821px) { .bgrid { grid-template-columns: repeat(var(--bcols), 1fr); } }
+.bgrid li > a, .bgrid li > div { flex-direction: column; align-items: stretch; gap: 8px; padding: 0; border-bottom: 0; }
+.bgrid .bimg { width: 100%; max-width: none; }
 .btx b { display: block; font-size: 14px; font-weight: 500; }
 .btx small { color: var(--muted); font-size: 12px; }
 .bmine { margin-top: 36px; }
 .bmine h4 { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
 .bmrow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.bmrow > img { max-width: 200px; height: auto; }
+.bmrow > img { width: 200px; max-width: 100%; aspect-ratio: var(--bratio, 4/1); object-fit: cover; }
 .bcode { flex: 1; min-width: 220px; display: flex; gap: 6px; }
 .bcode input { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--muted); font: 12px ui-monospace, monospace; }
 .bcopy { flex: none; height: 36px; padding: 0 12px; border-radius: 6px; background: var(--fg); color: var(--bg); font-size: 12px; }
@@ -316,3 +320,9 @@ button:hover img.blur, button:focus img.blur { filter: blur(6px); }
 html.lb-open { overflow: hidden; }
 /* 관리 화면이 열려 있을 땐 위쪽 관리 메뉴(글쓰기·글 수정…)를 숨겨요. 안쪽 탭과 겹쳐서요. */
 body:has(#sheet.open .w-admin) .adm { display: none; }
+
+/* 프롬프트 글: 복사 버튼 */
+.pcopy { display: flex; justify-content: flex-end; margin: -6px 0 14px; }
+.pcopybtn { height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
+.pcopybtn:hover { border-color: var(--fg); }
+.pcopybtn.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }

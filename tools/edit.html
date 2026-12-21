@@ -117,7 +117,7 @@
 
   <label for="category">카테고리</label>
   <select id="category"></select>
-  <script>(function(){var s=document.currentScript.previousElementSibling,L=SITE_CONFIG.labels||{};["diary","cat1","cat2","gallery"].forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=L[k]||k;s.appendChild(o);});})();</script>
+  <script>(function(){var s=document.currentScript.previousElementSibling,L=SITE_CONFIG.labels||{};["diary","cat1","cat2","prompt","gallery"].forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=L[k]||k;s.appendChild(o);});})();</script>
 
   <label for="post-select">수정할 글</label>
   <select id="post-select">
@@ -438,7 +438,7 @@ const draft = Draft({
 
 async function openPostForEditing(plainContent) {
   titleInput.value = currentPost.title;
-  editor.setMode(currentPost.category === "diary" ? "pre-line" : "normal");
+  editor.setMode((currentPost.category === "diary" || currentPost.category === "prompt") ? "pre-line" : "normal");
   editor.setHTML(plainContent);
   lockCheck.checked = !!currentPost.locked;
   passwordRow.style.display = currentPost.locked ? "block" : "none";

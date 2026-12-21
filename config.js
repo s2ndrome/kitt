@@ -33,6 +33,7 @@ window.SITE_CONFIG = {
   labels: {
     profile: '소개',
     characters: '캐릭터',
+    prompt: '프롬프트',
     diary: '일기',
     cat1: '카테고리 1',
     cat2: '카테고리 2',
@@ -46,7 +47,7 @@ window.SITE_CONFIG = {
 
   // 왼쪽 사이드바 CATEGORY 칸의 메뉴 순서. sub가 있으면 누를 때 아래로 펼쳐져요.
   // icon: 이름 앞 작은 네모 칸에 들어갈 글자·이모지 (비우면 칸이 안 나와요). img/아이콘.png 같은 그림 경로도 돼요.
-  // 쓸 수 있는 key: profile, characters, diary, cat1, cat2, gallery, timeline, banner, guest, widget
+  // 쓸 수 있는 key: profile, characters, prompt, diary, cat1, cat2, gallery, timeline, banner, guest, widget
   menu: [
     { key: 'profile' },
     { key: 'diary' },
@@ -54,6 +55,7 @@ window.SITE_CONFIG = {
     { key: 'cat2' },
     { key: 'gallery' },
     { key: 'characters' },
+    { key: 'prompt' },
     { key: 'more', title: '더보기', sub: ['timeline', 'widget', 'banner'] }
   ],
 
@@ -85,6 +87,11 @@ window.SITE_CONFIG = {
 
   // 사이드바 LINKS 칸과 소개 창의 링크 [이름, 주소, 아이콘]
   links: [],
+
+  // 링크(배너) 보기 방식
+  //  columns: 한 줄에 몇 개씩. 1 = 한 줄에 하나(이름 옆에) / 2·3·4 = 바둑판 (휴대폰은 최대 2개)
+  //  ratio: 배너 비율 (세로:가로). '3/1' = 1:3 / '4/1' = 1:4
+  banner: { columns: 1, ratio: '4/1' },
 
   // 갤러리 탭 [값, 이름]. 탭이 하나면 탭 줄이 안 보여요.
   galleryGroups: [['A', 'ALL']],

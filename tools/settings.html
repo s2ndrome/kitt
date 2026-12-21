@@ -135,7 +135,7 @@ const COLOR_KEYS = [["accent", "강조색"], ["bg", "배경"], ["fg", "글자"],
 // ── config.js 다시 쓰기 (설명 주석을 같이 넣어요) ──
 const NOTES = {
   title: "브라우저 탭 제목 · 왼쪽 위 이름",
-  view: "화면 방식: 'page' = 웹형, 첫 화면 자리에 / 'popup' = 가운데 창", pageHome: "'page' 방식의 첫 화면: 'home' = 프로필 카드 + 새 글, 또는 메뉴 이름",
+  view: "화면 방식: 'page' = 웹형, 첫 화면 자리에 / 'popup' = 오른쪽 패널", pageHome: "'page' 방식의 첫 화면: 'home' = 프로필 카드 + 새 글, 또는 메뉴 이름",
   host: "사이트를 올린 곳: 'vercel' (방명록까지 전부) / 'github' (GitHub Pages, 방명록 메뉴는 빠져요)",
   github: "관리 도구가 글을 올릴 GitHub 저장소",
   theme: "테마: preset = basic/cream/pink/mint/sky/mono, mode = light/dark/auto, toggle = 방문자 밝기 버튼, colors = 직접 고른 색",
@@ -202,7 +202,7 @@ function drawBasic() {
     <h2>기본</h2>
     <label>사이트 이름</label><input type="text" data-k="title" value="${esc(c.title)}">
     <label>화면 방식</label>
-    <select data-k="view"><option value="page"${c.view !== "popup" ? " selected" : ""}>웹형 — 첫 화면 자리에 바로 나와요</option><option value="popup"${c.view === "popup" ? " selected" : ""}>팝업형 — 메뉴를 누르면 가운데 창이 떠요</option></select>
+    <select data-k="view"><option value="page"${c.view !== "popup" ? " selected" : ""}>웹형 — 첫 화면 자리에 바로 나와요</option><option value="popup"${c.view === "popup" ? " selected" : ""}>팝업형 — 메뉴를 누르면 오른쪽 패널이 나와요</option></select>
     <label>웹형일 때 첫 화면</label><select data-k="pageHome"><option value="home"${!c.pageHome || c.pageHome === "home" ? " selected" : ""}>프로필 카드 + 새 글 (기본)</option>${homeOpts}</select>
     <label>사이트를 올린 곳</label>
     <select data-k="host"><option value="vercel"${c.host !== "github" ? " selected" : ""}>Vercel (방명록까지 전부 써요)</option><option value="github"${c.host === "github" ? " selected" : ""}>GitHub Pages (방명록 메뉴는 빠져요)</option></select>

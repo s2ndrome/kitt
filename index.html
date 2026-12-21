@@ -44,6 +44,13 @@
     <section class="sgroup"><h4 id="menuTitle">Category</h4><ul class="snav" id="index"></ul></section>
     <section class="sgroup" id="linksBox" hidden><h4 id="linksTitle">Links</h4><ul class="slinks" id="links"></ul></section>
     <section class="sgroup" id="extraBox" hidden><h4 id="extraTitle">More</h4><ul class="slinks" id="extra"></ul></section>
+    <!-- 배경음악 (config.js music이 비면 안 나와요) -->
+    <section class="sgroup player" id="player" hidden>
+      <h4>Music</h4>
+      <b class="tt" id="tt"></b><span class="lyr" id="lyr"></span>
+      <div class="pbtns"><button id="prev">이전</button><button id="pp">재생</button><button id="next">다음</button></div>
+      <audio id="au" preload="metadata"></audio>
+    </section>
     <!-- 밝게·어둡게 (config.js theme.toggle이 false면 안 나와요) -->
     <button class="smode" id="modeBtn" hidden></button>
   </aside>
@@ -61,25 +68,13 @@
   </div>
 </div>
 
-<!-- 글·메뉴 내용이 열리는 곳 (팝업형은 가운데 창, 웹형은 첫 화면 자리) -->
+<!-- 글·메뉴 내용이 열리는 곳 (팝업형은 오른쪽 패널, 웹형은 첫 화면 자리) -->
 <div class="wlayer" id="sheet">
   <section class="win" id="win" role="dialog" aria-modal="true" aria-label="상세">
     <header class="whd" id="whd"><h3 id="wttl"></h3><button class="wclose" id="close" aria-label="닫기">×</button></header>
     <div class="wbody" id="body"></div>
   </section>
 </div>
-
-<!-- 배경음악 플레이어 (곡이 없으면 숨겨져요) -->
-<div class="player" id="player" hidden>
-  <div class="pinfo"><b class="tt" id="tt"></b><span class="lyr" id="lyr"></span></div>
-  <div class="pbtns">
-    <button id="prev" aria-label="이전 곡">⏮</button>
-    <button id="pp" aria-label="재생">▶</button>
-    <button id="next" aria-label="다음 곡">⏭</button>
-  </div>
-  <audio id="au" preload="metadata"></audio>
-</div>
-
 <script src="app.js"></script>
 </body>
 </html>

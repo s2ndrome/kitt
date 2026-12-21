@@ -62,7 +62,7 @@
 
   // ── 내용 창 ──
   var sheet = $('sheet'), win = $('win'), body = $('body'), homeEl = $('home'), cur = null;
-  // 화면 방식: 'popup'이면 가운데 창으로, 'page'(웹형)면 첫 화면 자리에 바로 열려요
+  // 화면 방식: 'popup'이면 오른쪽 패널로, 'page'(웹형)면 첫 화면 자리에 바로 열려요
   var PAGE = C.view === 'page';
   var HOME = C.pageHome && C.pageHome !== 'home' ? C.pageHome : '';
   if (PAGE) { document.body.classList.add('mode-page'); homeEl.parentNode.insertBefore(sheet, homeEl.nextSibling); }
@@ -191,16 +191,12 @@
 
   var LOCK = '<span class="lock" aria-label="잠김">🔒</span>';
 
-  // 쪽 번호: 1 2 3 … (지금 쪽은 강조색)
-  function pager(pg, pages, attr) {
-    if (pages < 2) return '';
-    var out = [];
-    for (var i = 0; i < pages; i++) {
-      if (pages > 9 && i > 1 && i < pages - 2 && Math.abs(i - pg) > 2) { if (out[out.length - 1] !== '…') out.push('…'); continue; }
-      out.push('<button ' + attr + '="' + i + '"' + (i === pg ? ' class="on" aria-current="page"' : '') + '>' + (i + 1) + '</button>');
-    }
-    return '<nav class="pager">' + out.map(function (x) { return x === '…' ? '<span>…</span>' : x; }).join('') + '</nav>';
+  // 더 보기: 다음 묶음을 아래에 이어 붙여요 (쪽 번호 대신)
+  function pager(pg, pages, attr, shown, total) {
+    if (pg >= pages - 1) return '';
+    return '<div class="pager"><button class="morebtn" ' + attr + '="' + (pg + 1) + '">더 보기<small>' + shown + ' / ' + total + '</small></button></div>';
   }
+
 
   // 글 목록 (diary / cat1 / cat2): 검색칸, 태그, 고정 글(📌)이 있어요
   function listView(k, pg, q, tag) {
@@ -220,12 +216,12 @@
       var all = found.filter(function (it) { return it.pinned; }).concat(found.filter(function (it) { return !it.pinned; }));
       var pages = Math.max(1, Math.ceil(all.length / per));
       p = Math.max(0, Math.min(p, pages - 1));
-      var items = all.slice(p * per, p * per + per);
+      var items = all.slice(0, p * per + per);
       box.innerHTML = items.length
-        ? '<ol class="rows">' + items.map(function (it) { return '<li' + (it.pinned ? ' class="pinned"' : '') + '><button data-id="' + esc(it.id) + '">' + (it.pinned ? '<em class="pin">📌 고정</em>' : '') + '<span>' + esc(label(it)) + '</span>' + (tagsOf(it).length ? '<small class="rtags">' + tagsOf(it).map(function (t) { return '#' + esc(t); }).join(' ') + '</small>' : '') + (it.locked ? LOCK : '') + '</button></li>'; }).join('') + '</ol>' + pager(p, pages, 'data-pg')
+        ? '<ol class="rows">' + items.map(function (it) { return '<li' + (it.pinned ? ' class="pinned"' : '') + '><button data-id="' + esc(it.id) + '">' + (it.pinned ? '<em class="pin">📌 고정</em>' : '') + '<span>' + esc(label(it)) + '</span>' + (tagsOf(it).length ? '<small class="rtags">' + tagsOf(it).map(function (t) { return '#' + esc(t); }).join(' ') + '</small>' : '') + (it.locked ? LOCK : '') + '</button></li>'; }).join('') + '</ol>' + pager(p, pages, 'data-pg', items.length, all.length)
         : '<p class="empty">찾는 글이 없어요.</p>';
       box.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { openPost(k, b.dataset.id); }; });
-      box.querySelectorAll('[data-pg]').forEach(function (b) { b.onclick = function () { draw(+b.dataset.pg); body.scrollTop = 0; }; });
+      box.querySelectorAll('[data-pg]').forEach(function (b) { b.onclick = function () { draw(+b.dataset.pg); }; });
     }
     qi.oninput = function () { q = qi.value.trim(); draw(0); };
     body.querySelectorAll('[data-tag]').forEach(function (b) { b.onclick = function () {
@@ -278,16 +274,16 @@
     var all = (D.gallery || []).filter(function (x) { return G.length < 2 || (x.group || G[0][0]) === g; });
     var per = (C.perPage || 12) * 2, pages = Math.max(1, Math.ceil(all.length / per));
     pg = Math.max(0, Math.min(pg, pages - 1));
-    var items = all.slice(pg * per, pg * per + per);
-    var tabs = G.length > 1 ? '<nav class="tabs">' + G.map(function (t) { return '<button data-g="' + esc(t[0]) + '"' + (t[0] === g ? ' class="on"' : '') + '>' + esc(t[1]) + '</button>'; }).join('') + '</nav>' : '';
+    var items = all.slice(0, pg * per + per);
+    var tabs = G.length > 1 ? '<nav class="tabs gtabs">' + G.map(function (t) { return '<button data-g="' + esc(t[0]) + '"' + (t[0] === g ? ' class="on"' : '') + '>' + esc(t[1]) + '</button>'; }).join('') + '</nav>' : '';
     var GS = C.gallery || {}, list = GS.style === 'list';
     function thumb(it) { return it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" loading="lazy"' + (it.blur ? ' class="blur"' : '') + '>' : '<span class="noimg"></span>'; }
     var html = list
       // 목록형: 작은 썸네일 + 제목 한 줄씩
       ? '<ol class="rows glist">' + items.map(function (it) { return '<li><button data-id="' + esc(it.id) + '"><span class="gthumb">' + thumb(it) + '</span><span>' + esc(label(it)) + '</span>' + (it.locked ? LOCK : '') + '</button></li>'; }).join('') + '</ol>'
       // 사진형: 썸네일 바둑판 (비율·칸 수는 config.js의 gallery에서)
-      : '<div class="grid ggrid" style="--ratio:' + esc(GS.ratio || '1/1') + ';--cols:' + (+GS.columns || 4) + '">' + items.map(function (it) { return '<button class="gitem" data-id="' + esc(it.id) + '" title="' + esc(label(it)) + '">' + (it.locked ? LOCK : '') + thumb(it) + '</button>'; }).join('') + '</div>';
-    render(tabs + (items.length ? html + pager(pg, pages, 'data-pg') : '<p class="empty">아직 사진이 없어요.</p>'));
+      : '<div class="grid ggrid" style="--ratio:' + esc(GS.ratio || '1/1') + ';--cols:' + (+GS.columns || 4) + '">' + items.map(function (it) { return '<button class="gitem" data-id="' + esc(it.id) + '" title="' + esc(label(it)) + '">' + (it.locked ? LOCK : '') + '<span class="gimg">' + thumb(it) + '</span><span class="gcap">' + esc(label(it)) + '</span></button>'; }).join('') + '</div>';
+    render(tabs + (items.length ? html + pager(pg, pages, 'data-pg', items.length, all.length) : '<p class="empty">아직 사진이 없어요.</p>'));
     body.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { galleryView(0, b.dataset.g); }; });
     body.querySelectorAll('[data-pg]').forEach(function (b) { b.onclick = function () { galleryView(+b.dataset.pg, g); }; });
     body.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { openPost('gallery', b.dataset.id); }; });
@@ -355,13 +351,30 @@
       : '<p class="empty">아직 기록이 없어요.</p>');
   }
 
-  // 배너 (data/banners.json: { img, name, link, mine }): 내 배너 한 칸 + 친구 배너 바둑판
+  // 배너 (data/banners.json: { img, name, link, mine }): 친구 배너는 한 줄씩, 내 배너는 아래에 가져갈 코드와 함께
   function bannerView() {
     var all = D.banners || [], mine = all.filter(function (b) { return b.mine; })[0], fr = all.filter(function (b) { return !b.mine; });
-    function card(b) { var im = b.img ? '<img src="' + esc(b.img) + '" alt="' + esc(b.name || '') + '" loading="lazy">' : '<span class="noimg"></span>'; return '<figure>' + (b.link ? '<a href="' + esc(b.link) + '" target="_blank" rel="noopener">' + im + '</a>' : im) + (b.name ? '<figcaption>' + esc(b.name) + '</figcaption>' : '') + '</figure>'; }
+    function host(u) { try { return new URL(u, location.href).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+    function row(b) {
+      var inner = '<span class="bimg">' + (b.img ? '<img src="' + esc(b.img) + '" alt="" loading="lazy">' : '<span class="noimg"></span>') + '</span>' +
+        '<span class="btx"><b>' + esc(b.name || '이름 없음') + '</b>' + (b.link ? '<small>' + esc(host(b.link)) + '</small>' : '') + '</span>';
+      return '<li>' + (b.link ? '<a href="' + esc(b.link) + '" target="_blank" rel="noopener">' + inner + '</a>' : '<div>' + inner + '</div>') + '</li>';
+    }
+    var code = '';
+    if (mine && mine.img) {
+      var abs = new URL(mine.img, location.href).href, site = location.origin + ROOT;
+      code = '<a href="' + site + '"><img src="' + abs + '" alt="' + (mine.name || document.title) + '"></a>';
+    }
     render('<div class="bnr">' +
-      (mine ? '<div class="bmine">' + card(mine) + '<p>이 배너를 가져가 주세요' + (mine.img ? ' · <a href="' + esc(mine.img) + '" download>내려받기</a>' : '') + '</p></div>' : '') +
-      (fr.length ? '<div class="bgrid">' + fr.map(card).join('') + '</div>' : '<p class="empty">아직 걸린 배너가 없어요.</p>') + '</div>');
+      (fr.length ? '<ul class="blist">' + fr.map(row).join('') + '</ul>' : '<p class="empty">아직 걸린 배너가 없어요.</p>') +
+      (mine ? '<section class="bmine"><h4>내 배너 가져가기</h4><div class="bmrow">' + (mine.img ? '<img src="' + esc(mine.img) + '" alt="">' : '') +
+        (code ? '<div class="bcode"><input readonly value="' + esc(code) + '"><button type="button" class="bcopy">코드 복사</button></div>' : '') + '</div></section>' : '') + '</div>');
+    var cp = body.querySelector('.bcopy');
+    if (cp) cp.onclick = function () {
+      var inp = body.querySelector('.bcode input'); inp.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(inp.value) : Promise.reject()).catch(function () { document.execCommand('copy'); })
+        .then(function () { cp.textContent = '복사했어요'; setTimeout(function () { cp.textContent = '코드 복사'; }, 1500); });
+    };
   }
 
   // 방명록: 티스토리처럼 사이트 안에서 쓰고 읽어요 (api/guestbook.js 가 저장해요)
@@ -397,7 +410,7 @@
     function draw(all, owner, p) {
       var per = C.perPage || 12, pages = Math.max(1, Math.ceil(all.length / per));
       p = Math.max(0, Math.min(p, pages - 1));
-      var items = all.slice(p * per, p * per + per);
+      var items = all.slice(0, p * per + per);
       box.innerHTML = (items.length ? '<ol class="gb-items">' + items.map(function (e) {
         var hidden = e.text == null;
         return '<li data-gid="' + esc(e.id) + '"><div class="gb-head"><b>' + esc(e.name) + '</b><time>' + fmtDate(e.date) + '</time>' + (e.secret ? '<span class="gb-secret">비밀글</span>' : '') +
@@ -405,7 +418,7 @@
           '<p class="gb-text">' + (hidden ? '🔒 비밀글이에요.' : esc(e.text).replace(/\n/g, '<br>')) + '</p>' +
           (e.reply && e.reply.text != null ? '<div class="gb-reply"><small>↳ 주인 · ' + fmtDate(e.reply.date) + '</small><p>' + esc(e.reply.text).replace(/\n/g, '<br>') + '</p></div>' : '') +
           (owner ? '<form class="gb-rform" hidden><textarea rows="2" maxlength="1000" placeholder="답글 (비우고 저장하면 답글이 지워져요)">' + esc(e.reply && e.reply.text || '') + '</textarea><button>저장</button></form>' : '') + '</li>';
-      }).join('') + '</ol>' : '<p class="empty">아직 남겨진 글이 없어요.</p>') + pager(p, pages, 'data-gpg');
+      }).join('') + '</ol>' : '<p class="empty">아직 남겨진 글이 없어요.</p>') + pager(p, pages, 'data-gpg', items.length, all.length);
       box.querySelectorAll('[data-gpg]').forEach(function (b) { b.onclick = function () { draw(all, owner, +b.dataset.gpg); }; });
       box.querySelectorAll('li[data-gid]').forEach(function (li) {
         var id = li.dataset.gid, rb = li.querySelector('[data-reply]'), rf = li.querySelector('.gb-rform');
@@ -570,8 +583,8 @@
       if (k === line) return; line = k;
       lyr.textContent = k < 0 ? '' : ly[k][1];
     }
-    au.addEventListener('play', function () { $('pp').textContent = '⏸'; });
-    au.addEventListener('pause', function () { $('pp').textContent = '▶'; });
+    au.addEventListener('play', function () { $('pp').textContent = '멈춤'; });
+    au.addEventListener('pause', function () { $('pp').textContent = '재생'; });
     au.addEventListener('timeupdate', sync);
     au.addEventListener('ended', function () { load(ti + 1); au.play().catch(function () {}); });
     $('pp').onclick = function () { au.paused ? au.play().catch(function () {}) : au.pause(); };

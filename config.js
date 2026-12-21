@@ -9,7 +9,7 @@ window.SITE_CONFIG = {
 
   // 화면 방식
   //  'page'  : 웹형. 메뉴를 누르면 첫 화면 자리에 내용이 바로 나와요
-  //  'popup' : 메뉴를 누르면 화면 가운데에 창이 떠요
+  //  'popup' : 메뉴를 누르면 오른쪽에서 패널이 밀려 나와요
   view: 'page',
   // 'page' 방식일 때 첫 화면: 'home' = 프로필 카드 + 새 글 / 메뉴 이름(예: 'diary')을 넣으면 그 메뉴가 바로 열려요
   pageHome: 'home',
@@ -93,7 +93,7 @@ window.SITE_CONFIG = {
   //  style: 'grid' = 사진형 (썸네일 바둑판) / 'list' = 목록형 (작은 썸네일 + 제목 한 줄씩)
   //  ratio: 사진형 썸네일 비율 (가로/세로). 예: '1/1' 정사각형, '3/4' 세로형, '4/3' 가로형, '16/9' 와이드
   //  columns: 사진형 한 줄에 몇 칸 (PC 기준. 휴대폰은 2칸)
-  gallery: { style: 'grid', ratio: '1/1', columns: 3 },
+  gallery: { style: 'grid', ratio: '1/1', columns: 4 },
 
   // 한 페이지에 보여줄 글 개수
   perPage: 12,

@@ -440,8 +440,7 @@
     $('side').insertBefore(pf, $('side').firstChild);
     $('hero').innerHTML = ((P.notice || []).length ? '<div class="anote"><span>공지</span><div>' + P.notice.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></div>' : '');
     $('hero').hidden = !(P.notice || []).length;
-    var ft = document.createElement('footer'); ft.className = 'sitefoot'; ft.textContent = C.copyright || ('© ' + new Date().getFullYear() + ' ' + (C.title || ''));
-    $('content').appendChild(ft);
+    if (C.copyright) { var ft = document.createElement('footer'); ft.className = 'sitefoot'; ft.textContent = C.copyright; $('content').appendChild(ft); }
     // 메뉴에 있는 글 카테고리마다 새 글 3개씩
     var inMenu = {}; (C.menu || []).forEach(function (m) { (m.sub || [m.key]).forEach(function (k) { inMenu[k] = 1; }); });
     var cats = ['diary', 'cat1', 'cat2'].filter(function (k) { return inMenu[k] && (D[k] || []).length; });
